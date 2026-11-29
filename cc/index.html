@@ -517,7 +517,7 @@ function drawMeeting(Tabs,T){const mp=window.meetP();const st=mstate(Tabs);windo
  // hologram: rises from the projector, then holds still, facing Joe
  {const py=566,px=640,L=st.lvl;
   ctx.save();ctx.translate(px,py);ctx.beginPath();[[-34,0],[-18,-10],[18,-10],[34,0],[18,10],[-18,10]].forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();const mg=ctx.createLinearGradient(0,-10,0,10);mg.addColorStop(0,'#8796b4');mg.addColorStop(1,'#2a3447');ctx.fillStyle=mg;ctx.fill();ctx.strokeStyle='rgb(120,190,255)';ctx.stroke();ctx.fillStyle='rgba(150,210,255,.9)';ctx.fillRect(-14,-6,28,3);ctx.restore();
-  if(L>0&&st.doc){const cy=py-12-(py-12-484)*L;
+  if(L>0&&st.doc&&!(window.DOCVIEW&&window.DOCVIEW.on)){const cy=py-12-(py-12-484)*L;
    ctx.save();ctx.globalAlpha=mp*L*.35;const g=ctx.createLinearGradient(0,py,0,cy);g.addColorStop(0,'rgba(90,170,255,.55)');g.addColorStop(1,'rgba(90,170,255,.05)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(px-24,py-4);ctx.lineTo(px+24,py-4);ctx.lineTo(px+92,cy+50);ctx.lineTo(px-92,cy+50);ctx.closePath();ctx.fill();ctx.restore();
    ctx.save();ctx.globalAlpha=mp*L;ctx.translate(px,cy);
    ctx.fillStyle='rgba(0,110,255,.22)';ctx.fillRect(-90,-58,180,116);ctx.strokeStyle='rgba(150,210,255,.95)';ctx.lineWidth=2;ctx.strokeRect(-90,-58,180,116);ctx.lineWidth=1;
@@ -590,7 +590,7 @@ function toast(text,col){TOAST.t0=window.TABS||0;TOAST.text=text;TOAST.col=col||
 function drawToast(Tt){const a=Tt-TOAST.t0;if(a<0||a>3)return;const al=Math.min(1,a/.15,(3-a)/.5);ctx.save();ctx.globalAlpha=al;ctx.font='600 12px "IBM Plex Mono",monospace';const w=ctx.measureText(TOAST.text).width+28,x=640-w/2,y=626-(1-Math.min(1,a/.15))*8;
  ctx.fillStyle='rgba(2,10,30,.95)';ctx.fillRect(x,y,w,26);ctx.strokeStyle=`rgb(${TOAST.col})`;ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,26);ctx.lineWidth=1;tx(TOAST.text,640,y+17,12,'#fff','center',600);ctx.restore();}
 const ui=document.createElement('div');ui.id='ui';ui.style.cssText='position:absolute;left:0;top:0;width:1280px;height:720px;pointer-events:none;transform-origin:0 0';
-const cmd=document.createElement('input');cmd.id='cmd';cmd.type='text';cmd.autocomplete='off';cmd.spellcheck=false;cmd.autofocus=true;cmd.placeholder='HEY NIGEL · DISMISS DOC · CAPTURE DECISION · END MEETING / LET’S GO TO WORK';
+const cmd=document.createElement('input');cmd.id='cmd';cmd.type='text';cmd.autocomplete='off';cmd.spellcheck=false;cmd.autofocus=true;cmd.placeholder='STAFF MEETING · HEY NIGEL · DISMISS DOC · CAPTURE DECISION · END MEETING / LET’S GO TO WORK';
 cmd.style.cssText='position:absolute;left:430px;top:688px;width:420px;height:26px;box-sizing:border-box;background:rgba(2,10,30,.92);color:#fff;border:1px solid rgba(0,110,255,.8);padding:0 12px;font:600 12px "IBM Plex Mono",monospace;letter-spacing:.3px;outline:none;pointer-events:auto;text-align:center';
 const sty=document.createElement('style');sty.textContent='#cmd::placeholder{color:rgba(120,160,255,.6);font-weight:400;font-size:10px}#cmd:focus{border-color:rgb(255,31,206);box-shadow:0 0 10px rgba(255,31,206,.45)}';document.head.appendChild(sty);
 const fin=document.createElement('input');fin.type='file';fin.id='fileIn';fin.style.display='none';fin.accept='.txt,.md,.csv,.json,.pdf,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx';
@@ -656,6 +656,116 @@ if(!DEMO&&!MEETDEMO){const c2=document.getElementById('c');
  fin.addEventListener('change',()=>{UPL.dialog=false;const f=fin.files[0];fin.value='';ingestFile(f);});fin.addEventListener('cancel',()=>{UPL.dialog=false;});
  addEventListener('dragover',e=>e.preventDefault());
  addEventListener('drop',e=>{e.preventDefault();const[x,y]=pt(e);const f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;if(meetP()<.5){toast('START A STAFF MEETING FIRST','255,200,120');return;}if(inR({x:ADDB.x-20,y:ADDB.y-20,w:ADDB.w+40,h:ADDB.h+40},x,y)||inTable(x,y))ingestFile(f);});}
+
+// =============================================================================
+// EDIT PARTNER VOICE LINES HERE  (this file: port/live_block.js, top of the script)
+// window.PARTNER_LINES  — first line in each list is the primary (used most often).
+// hello = 1:1 call-down    helloMeeting = arrival at a staff meeting    goodbye = hang-up
+// voice.names = preferred system-voice name fragments    rate/pitch = browser speech settings
+// =============================================================================
+window.PARTNER_LINES={
+  donna:{
+    voice:{names:['zira','samantha','female','google us english'],rate:1.02,pitch:1.08},
+    hello:[
+      "I'm right here, Joe. What's first?",
+      "Hey Joe, I've got you.",
+      "You've got me. Let's get this handled.",
+      "I'm here, Joe. What do you need from me?",
+      "I'm on it. Just tell me where to start."
+    ],
+    helloMeeting:[
+      "I've got the room, Joe. Let's get started.",
+      "Team's here. What's on the table?",
+      "Alright, I've got the table. Let's begin.",
+      "We're all here, Joe. I'll run the room.",
+      "Staff is in. What's first?"
+    ],
+    goodbye:[
+      "I'll keep things moving. Call when you need me.",
+      "I'll take care of the rest. Talk soon.",
+      "Go on, I've got the board.",
+      "Alright, I'm on it. We'll talk soon.",
+      "I've got this. Call me if you need me."
+    ]
+  },
+  louis:{
+    voice:{names:['david','mark','guy','google us english male','male'],rate:1.16,pitch:0.92},
+    hello:[
+      "Hey Joe, talk to me.",
+      "Yeah, Joe, I'm here, whaddaya need?",
+      "Talk to me, Joe. What's goin' on?",
+      "Alright, you got Louis. Shoot.",
+      "I'm here. Whaddaya got?"
+    ],
+    helloMeeting:[
+      "Alright, I'm at the table. Whaddaya got?",
+      "I'm here. Let's not waste the morning.",
+      "Louis is in. What's the play?",
+      "Yeah, I'm at the table. Let's do this.",
+      "Here. What's first, Joe?"
+    ],
+    goodbye:[
+      "Holler at you later.",
+      "I'm out. Holler if you need me.",
+      "Alright, I'm gone. Catch you later.",
+      "You know where to find me.",
+      "Later, Joe."
+    ]
+  },
+  nigel:{
+    voice:{names:['george','daniel','rishi','google uk english male','microsoft james','male'],rate:0.98,pitch:0.96},
+    hello:[
+      "Nigel here. What do you need?",
+      "Here, Joe. Ready when you are.",
+      "On the line. What's the task?",
+      "Nigel. Go ahead.",
+      "Present. How can I help?"
+    ],
+    helloMeeting:[
+      "Nigel, present. Let's be efficient.",
+      "Here and ready. What's the agenda?",
+      "On the table. Let's keep this tight.",
+      "Present, Joe. Shall we begin?",
+      "Nigel here. Ready for the agenda."
+    ],
+    goodbye:[
+      "Understood. I'll get it done.",
+      "Noted. I'm on it.",
+      "That's clear. I'll take it from here.",
+      "Got it. I'll handle it efficiently.",
+      "Acknowledged. I'll report back."
+    ]
+  }
+};
+window.PARTNER_LINE_LAST={};
+window.pickPartnerLine=function(key,kind){
+  const cfg=window.PARTNER_LINES&&window.PARTNER_LINES[key];
+  const arr=(cfg&&(cfg[kind]||cfg.hello))||['Here, Joe.'];
+  const store=window.PARTNER_LINE_LAST[key]||(window.PARTNER_LINE_LAST[key]={});
+  const last=store[kind];
+  if(arr.length===1){store[kind]=arr[0];return arr[0];}
+  let pick;
+  if(arr[0]!==last&&Math.random()<0.6)pick=arr[0];
+  else{
+    const pool=arr.filter(x=>x!==last);
+    pick=(pool.length?pool:arr)[Math.floor(Math.random()* (pool.length?pool.length:arr.length))];
+  }
+  store[kind]=pick;return pick;
+};
+window.pickPartnerVoice=function(key){
+  const pref=(window.PARTNER_LINES[key]&&window.PARTNER_LINES[key].voice)||{};
+  const names=(pref.names||[]).map(s=>s.toLowerCase());
+  let voices=[];
+  try{voices=speechSynthesis.getVoices()||[];}catch(e){voices=[];}
+  let best=null,bestS=-1;
+  voices.forEach(v=>{
+    const n=((v.name||'')+' '+(v.lang||'')+' '+(v.voiceURI||'')).toLowerCase();
+    let s=0;names.forEach((p,i)=>{if(n.includes(p))s+=10-i;});
+    if((pref.lang&&v.lang&&v.lang.toLowerCase().startsWith(pref.lang)) )s+=3;
+    if(s>bestS){bestS=s;best=v;}
+  });
+  return {voice:bestS>0?best:null,rate:pref.rate||1,pitch:pref.pitch||1};
+};
 
 // ===== LIVE DATA LAYER (Command Center). Reads the private cc-feed with the key from the #k= link (../common.js).
 // No example data: a section with no feed says NO FEED. This page never posts anywhere by itself.
@@ -856,18 +966,25 @@ const SPKS=window.SPKS={i:-1,t1:0,bt:0,tts:false};let MUTED=false;try{MUTED=loca
 const nowS=()=>performance.now()/1000;
 window.VAMP=function(T){if(SPKS.tts){const k=Math.exp(-(nowS()-SPKS.bt)*5);return Math.min(1,.2+.65*k+.15*noise(T*9));}return voice(T);};
 window.SPEAKNOW=function(i,ph){return i===SPKS.i&&nowS()<SPKS.t1&&(ph===undefined||ph>=DOWN);};
-window.speakAs=function(i,text,delay){const t0=nowS()+(delay||0);SPKS.i=i;SPKS.tts=false;SPKS.t1=t0+2.6;
- if(MUTED||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
+window.speakAs=function(i,text,delay,opts){opts=opts||{};const t0=nowS()+(delay||0);SPKS.i=i;SPKS.tts=false;SPKS.t1=t0+2.6;
+ if(MUTED||!('speechSynthesis' in window))return;try{if(!opts.queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
+  const key=(BOARD_CONFIG.partners[i]&&BOARD_CONFIG.partners[i].key)||'';
+  const vs=window.pickPartnerVoice?window.pickPartnerVoice(key):{};
+  if(vs.voice)u.voice=vs.voice;u.rate=vs.rate||1;u.pitch=vs.pitch||1;
   let st0=0;
   const muteMic=on=>{if(!window.SPEECH)return;window.SPEECH.muteUntil=nowS()+(on?30:1.5);if(on&&window.SPEECH.pause)window.SPEECH.pause();if(!on&&window.SPEECH.resume)window.SPEECH.resume(1.5);};
   u.onstart=()=>{st0=nowS();SPKS.tts=true;SPKS.bt=nowS();SPKS.t1=nowS()+8;muteMic(true);};
   u.onboundary=()=>{SPKS.bt=nowS();};
   u.onend=()=>{const real=st0&&nowS()-st0>.5;SPKS.tts=false;SPKS.t1=real?nowS()+.15:Math.max(SPKS.t1>nowS()+7?0:SPKS.t1,(st0||nowS())+2.6);muteMic(false);};
   u.onerror=()=>{SPKS.tts=false;SPKS.t1=Math.max(nowS()+.2,(st0||nowS())+2.6);muteMic(false);};
-  setTimeout(()=>{if(SPKS.i===i)speechSynthesis.speak(u);},(delay||0)*1000);}catch(e){}};
-const _call=window.callPartner;window.callPartner=function(i){const on=window.CALLOVR&&window.CALLOVR.end===null&&window.CALLOVR.i===i;if(on)return{k:'already'};_call(i);window.SPEECH&&(window.SPEECH.greetCount=(window.SPEECH.greetCount||0)+1);window.speakAs(i,'Here, Joe. What do you need?',DOWN);return{k:'called',i};};
-const _rel=window.releasePartner;window.releasePartner=function(){SPKS.t1=0;try{speechSynthesis.cancel()}catch(e){}_rel();};
-const _startMeet=window.startMeeting;window.startMeeting=function(){_startMeet();if(window.SPEECH){window.SPEECH.lastKey='meeting';window.SPEECH.lastAt=nowS();}};
+  setTimeout(()=>{if(opts.queue||SPKS.i===i)speechSynthesis.speak(u);},(delay||0)*1000);}catch(e){}};
+window.greetPartner=function(i,kind,delay,opts){const p=BOARD_CONFIG.partners[i];if(!p)return;const line=window.pickPartnerLine(p.key,kind||'hello');window.speakAs(i,line,delay,opts);return line;};
+const _call=window.callPartner;window.callPartner=function(i){const on=window.CALLOVR&&window.CALLOVR.end===null&&window.CALLOVR.i===i;if(on)return{k:'already'};_call(i);window.SPEECH&&(window.SPEECH.greetCount=(window.SPEECH.greetCount||0)+1);window.greetPartner(i,'hello',DOWN);return{k:'called',i};};
+const _rel=window.releasePartner;window.releasePartner=function(){const o=window.CALLOVR;const i=o&&o.end===null?o.i:-1;_rel();if(i>=0)window.greetPartner(i,'goodbye',0);};
+const _startMeet=window.startMeeting;window.startMeeting=function(){_startMeet();if(window.SPEECH){window.SPEECH.lastKey='meeting';window.SPEECH.lastAt=nowS();}
+  const order=['donna','louis','nigel'];
+  order.forEach((key,n)=>{const i=BOARD_CONFIG.partners.findIndex(p=>p.key===key);if(i>=0)window.greetPartner(i,'helloMeeting',0.45+n*2.15,{queue:true});});
+};
 const _endMeet=window.endMeeting;window.endMeeting=function(){_endMeet();if(window.SPEECH){window.SPEECH.lastKey='endmeeting';window.SPEECH.lastAt=nowS();}};
 
 // ===== drag / spin the rock; it eases back into its tumble
@@ -897,7 +1014,7 @@ window.runCommand=function(raw){const q=raw.trim(),ql=q.toLowerCase();if(!q)retu
  if(/^(capture( the)? decision|capture it)$/.test(ql)){if(meetP()>.5){window.meetingDecision();toast('DECISION CAPTURED \u00b7 COPIED FOR YOU TO POST','46,214,110');}else toast('START A STAFF MEETING FIRST','255,200,120');return{k:'decision'};}
  
  if(/^(hang\s*up|hangup|end(\s+the)?\s+call|throw(\s+it)?\s+back(\s+up)?)$/.test(ql)){if(meetP()>.5){endMeeting();toast('MEETING ENDED','255,200,120');return{k:'hangup'};}if(window.CALLOVR&&window.CALLOVR.end===null){window.releasePartner();toast('HUNG UP','255,64,64');return{k:'hangup'};}toast('NO CALL IN PROGRESS');return{k:'hangup'};}
- if(/^(help|\?)$/.test(ql)){showOut('<b>Commands</b><pre>Type Louis, Donna or Nigel, or click their office\nSay \u201cHey Nigel\u201d or \u201cNigel, talk to me\u201d (a bare spoken name is ignored)\nHang up                    end a 1:1 call\nHey staff meeting          all three join the Boardroom\nDismiss doc / close it     close the open document (X)\nCapture decision           copy the decision (D)\nEnd meeting / let\u2019s go to work / go sell something</pre><span class="m">Messages are drafted for you to copy and post. The Command Center never posts by itself.</span>');return{k:'help'};}
+ if(/^(help|\?)$/.test(ql)){showOut('<b>Commands</b><pre>Type Louis, Donna or Nigel, or click their office\nSay \u201cHey Nigel\u201d or \u201cNigel, talk to me\u201d (a bare spoken name is ignored)\nHang up                    end a 1:1 call\nStaff meeting / hey staff meeting   all three join the Boardroom\nDismiss doc / close it     close the open document (X)\nClick the doc                enlarge to read; click or Esc to shrink\nCapture decision           copy the decision (D)\nEnd meeting / let\u2019s go to work / go sell something</pre><span class="m">Messages are drafted for you to copy and post. The Command Center never posts by itself.</span>');return{k:'help'};}
  if(/^(refresh|reload|update)$/.test(ql)){pull(true);toast('PULLING THE FEED\u2026');return{k:'refresh'};}
  if(ql==='mute'||ql==='unmute'){MUTED=ql==='mute';try{localStorage.setItem('cc_mute',MUTED?'1':'0')}catch(e){}toast(MUTED?'PARTNER VOICE MUTED':'PARTNER VOICE ON');return{k:ql};}
  if(ql==='tv'){const k=CC.key();window.open('../tv/'+(k?'#k='+encodeURIComponent(k):''),'_blank');return{k:'tv'};}
@@ -907,7 +1024,7 @@ window.runCommand=function(raw){const q=raw.trim(),ql=q.toLowerCase();if(!q)retu
  if(c.k==='hangup'){if(meetP()>.5){endMeeting();toast('MEETING ENDED','255,200,120');return c;}if(window.CALLOVR&&window.CALLOVR.end===null){window.releasePartner();toast('HUNG UP','255,64,64');return c;}toast('NO CALL IN PROGRESS');return c;}
  if(c.k==='meeting'||c.k==='endmeeting'){if(c.k==='meeting'){window.CALLOVR=null;if(meetP()<.5)startMeeting();toast('BOARDROOM \u00b7 STAFF MEETING \u00b7 ALL THREE SEATED','255,43,214');}else{if(meetP()>.5){endMeeting();toast('MEETING ENDED','255,200,120');}else toast('NO MEETING IN PROGRESS');}return c;}
  m=q.match(/^@?([A-Za-z]+)[,:]?\s+(.+)$/);const who=m&&AGENTS().find(a=>a.toLowerCase()===m[1].toLowerCase());
- if(c.k==='partner'){const p=BOARD_CONFIG.partners[c.i];if(meetP()>.5){window.speakAs(c.i,'Here, Joe. What do you need?',0);toast(p.name+' HAS THE FLOOR',p.color.join(','));}
+ if(c.k==='partner'){const p=BOARD_CONFIG.partners[c.i];if(meetP()>.5){window.greetPartner(c.i,'hello',0);toast(p.name+' HAS THE FLOOR',p.color.join(','));}
   else{window.callPartner(c.i);toast(p.name+' \u2192 CENTER \u00b7 HANG UP, THROW IT BACK UP, OR ESC',p.color.join(','));}}
  if(who){const msg=`${who}: ${m[2].trim()}\n\u2014 Joe (from the Command Center, ${CC.time(null,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} PT)`;window._draft=msg;
   showOut(`<b>Draft for ${E(who)}</b> <span class="m">\u00b7 not sent</span><pre>${E(msg)}</pre><button id="cpy">Copy</button><a href="${LINKS.slack}" target="_blank" rel="noopener">Open #executive-control-tower \u2197</a>`);$s('cpy').onclick=function(){navigator.clipboard.writeText(window._draft).then(()=>this.textContent='Copied \u2713');};return{k:'draft',who};}
@@ -943,7 +1060,7 @@ window.HANGUP={x:555,y:598,w:170,h:30};
 window.speechWake=function(raw){
   const low=String(raw||'').toLowerCase().replace(/[^a-z0-9\s']/g,' ').replace(/\s+/g,' ').trim();
   if(!low)return null;
-  if(/\bhey\s+(a\s+)?staff\s+meeting\b/.test(low)||/\bstart(\s+a)?\s+staff\s+meeting\b/.test(low))return{k:'meeting'};
+  if(/\b(hey\s+(a\s+)?)?(start|call)(\s+a)?\s+staff\s+meeting\b/.test(low)||/\bhey\s+(a\s+)?staff\s+meeting\b/.test(low)||/\bstaff\s+meeting\b/.test(low))return{k:'meeting'};
   const al=window.parseCmd&&null;
   const list=(typeof BOARD_CONFIG!=='undefined'&&BOARD_CONFIG.partners)?BOARD_CONFIG.partners.map((p,i)=>({i,key:p.key,words:[p.name.toLowerCase(),p.key].concat(p.aliases||[])})):[]
   let best=null;
@@ -962,13 +1079,13 @@ window.hear=function(text,fromSpeech){
   if(/\bcapture( the)? decision\b|\bcapture it\b/i.test(q)){if(meetP()>.5){window.meetingDecision();toast('DECISION CAPTURED \u00b7 COPIED FOR YOU TO POST','46,214,110');}else toast('START A STAFF MEETING FIRST','255,200,120');return{k:'decision'};}
   const c=window.parseCmd(q);
   if(fromSpeech){
-    // Hang up, end meeting, and end phrases: no wake word
-    if(c&&(c.k==='hangup'||c.k==='endmeeting')){
+    // Hang up, end meeting, and staff meeting: distinctive enough, no wake word
+    if(c&&(c.k==='hangup'||c.k==='endmeeting'||c.k==='meeting')){
       // fall through to debounce + run
     }else{
       const w=window.speechWake(q);
       if(!w)return{k:'nowake'};
-      if(w.k==='meeting'){/* use wake */}
+      if(w.k==='meeting'){c.k='meeting';}
       else if(w.k==='partner'){c.k='partner';c.i=w.i;c.key=w.key;}
     }
   }
@@ -985,7 +1102,7 @@ window.hear=function(text,fromSpeech){
   if(fromSpeech&&c&&c.k==='partner'){
     // Use the wake-resolved seat, not a later bare-name parse from a longer phrase
     const p=BOARD_CONFIG.partners[c.i];
-    if(meetP()>.5){window.speakAs(c.i,'Here, Joe. What do you need?',0);toast(p.name+' HAS THE FLOOR',p.color.join(','));return c;}
+    if(meetP()>.5){window.greetPartner(c.i,'hello',0);toast(p.name+' HAS THE FLOOR',p.color.join(','));return c;}
     window.callPartner(c.i);toast(p.name+' \u2192 CENTER \u00b7 HANG UP, THROW IT BACK UP, OR ESC',p.color.join(','));return c;
   }
   return window.runCommand(q);
@@ -1048,31 +1165,50 @@ window.hear=function(text,fromSpeech){
 })();
 
 
-// ===== Full-size document viewer (staff meeting): readable overlay, clear close, add-another still works
+// ===== Document viewer (staff meeting): default sits on the table without covering faces; click to enlarge, click/Esc to shrink; X / dismiss doc closes
 (function(){
   const st=document.createElement('style');
-  st.textContent='#docview{display:none;position:absolute;inset:0;z-index:20;pointer-events:auto}'+
+  st.textContent='#docview{display:none;position:absolute;inset:0;z-index:20;pointer-events:none}'+
     '#docview.on{display:block}'+
-    '#docview .dv-back{position:absolute;inset:0;background:rgba(1,5,17,.78)}'+
-    '#docview .dv-frame{position:absolute;left:5%;top:6%;width:90%;height:85%;background:#06101f;border:1px solid rgba(0,110,255,.85);box-shadow:0 18px 80px rgba(0,0,0,.7);display:flex;flex-direction:column}'+
-    '#docview .dv-head{flex:0 0 44px;display:flex;align-items:center;gap:10px;padding:0 10px 0 16px;border-bottom:1px solid rgba(0,110,255,.45);background:rgba(0,30,80,.45)}'+
-    '#docview .dv-title{flex:1;font:600 13px "IBM Plex Mono",monospace;color:#e8f0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
-    '#docview .dv-add,#docview .dv-x{pointer-events:auto;cursor:pointer;border:1px solid rgba(0,110,255,.8);background:rgba(0,70,222,.3);color:#dfe8ff;font:700 11px "IBM Plex Mono",monospace;letter-spacing:.5px;height:28px}'+
-    '#docview .dv-add{padding:0 10px}'+
-    '#docview .dv-x{width:36px;font-size:20px;line-height:26px;background:#c41028;border-color:#ff5a6a;color:#fff}'+
+    '#docview.full{pointer-events:auto}'+
+    '#docview .dv-back{position:absolute;inset:0;background:transparent;pointer-events:none}'+
+    '#docview.full .dv-back{background:rgba(1,5,17,.78);pointer-events:auto}'+
+    '#docview .dv-frame{position:absolute;pointer-events:auto;background:#06101f;border:1px solid rgba(0,110,255,.85);box-shadow:0 10px 40px rgba(0,0,0,.65);display:flex;flex-direction:column;cursor:zoom-in}'+
+    '#docview.table .dv-frame{left:552px;top:448px;width:176px;height:208px}'+
+    '#docview.full .dv-frame{left:5%;top:6%;width:90%;height:85%;cursor:zoom-out;box-shadow:0 18px 80px rgba(0,0,0,.7)}'+
+    '#docview .dv-head{flex:0 0 28px;display:flex;align-items:center;gap:6px;padding:0 6px 0 8px;border-bottom:1px solid rgba(0,110,255,.45);background:rgba(0,30,80,.45);cursor:default}'+
+    '#docview.full .dv-head{flex-basis:44px;padding:0 10px 0 16px;gap:10px}'+
+    '#docview .dv-title{flex:1;font:600 9px "IBM Plex Mono",monospace;color:#e8f0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+    '#docview.full .dv-title{font-size:13px}'+
+    '#docview .dv-add,#docview .dv-x{pointer-events:auto;cursor:pointer;border:1px solid rgba(0,110,255,.8);background:rgba(0,70,222,.3);color:#dfe8ff;font:700 9px "IBM Plex Mono",monospace;letter-spacing:.4px;height:20px}'+
+    '#docview.full .dv-add,#docview.full .dv-x{font-size:11px;height:28px}'+
+    '#docview .dv-add{padding:0 6px}'+
+    '#docview.full .dv-add{padding:0 10px}'+
+    '#docview .dv-x{width:24px;font-size:14px;line-height:18px;background:#c41028;border-color:#ff5a6a;color:#fff}'+
+    '#docview.full .dv-x{width:36px;font-size:20px;line-height:26px}'+
     '#docview .dv-x:hover{background:#e31b33}'+
     '#docview .dv-body{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;background:#02060f;position:relative}'+
-    '#docview img.dv-img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}'+
-    '#docview img.dv-img.zoom{max-width:none;max-height:none;width:auto;height:auto;cursor:zoom-out;align-self:flex-start}'+
-    '#docview iframe.dv-pdf{width:100%;height:100%;border:0;background:#111}'+
-    '#docview pre.dv-text{margin:0;padding:20px 24px;width:100%;height:100%;box-sizing:border-box;overflow:auto;white-space:pre-wrap;word-break:break-word;font:13px/1.45 "IBM Plex Mono",monospace;color:#e8f0ff}'+
-    '#docview .dv-empty{color:rgba(150,180,255,.8);font:13px "IBM Plex Mono",monospace;padding:24px;text-align:center}';
+    '#docview img.dv-img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}'+
+    '#docview iframe.dv-pdf{width:100%;height:100%;border:0;background:#111;pointer-events:none}'+
+    '#docview.full iframe.dv-pdf{pointer-events:auto}'+
+    '#docview pre.dv-text{margin:0;padding:8px 10px;width:100%;height:100%;box-sizing:border-box;overflow:auto;white-space:pre-wrap;word-break:break-word;font:9px/1.4 "IBM Plex Mono",monospace;color:#e8f0ff}'+
+    '#docview.full pre.dv-text{padding:20px 24px;font-size:13px;line-height:1.45}'+
+    '#docview .dv-empty{color:rgba(150,180,255,.8);font:11px "IBM Plex Mono",monospace;padding:12px;text-align:center}'+
+    '#docview .dv-hint{position:absolute;left:0;right:0;bottom:0;text-align:center;font:700 8px "IBM Plex Mono",monospace;letter-spacing:.6px;color:#d4ecff;background:rgba(2,10,30,.72);padding:3px 4px;pointer-events:none}'+
+    '#docview.full .dv-hint{font-size:11px;padding:6px}';
   document.head.appendChild(st);
-  const box=document.createElement('div');box.id='docview';
-  box.innerHTML='<div class="dv-back"></div><div class="dv-frame"><div class="dv-head"><div class="dv-title" id="dv-title"></div><button type="button" class="dv-add" id="dv-add">ADD ANOTHER</button><button type="button" class="dv-x" id="dv-x" aria-label="Close">\u00d7</button></div><div class="dv-body" id="dv-body"></div></div>';
+  const box=document.createElement('div');box.id='docview';box.className='table';
+  box.innerHTML='<div class="dv-back"></div><div class="dv-frame"><div class="dv-head"><div class="dv-title" id="dv-title"></div><button type="button" class="dv-add" id="dv-add">ADD ANOTHER</button><button type="button" class="dv-x" id="dv-x" aria-label="Close">\u00d7</button></div><div class="dv-body" id="dv-body"></div><div class="dv-hint" id="dv-hint">CLICK TO ENLARGE</div></div>';
   const uiEl=document.getElementById('ui');if(uiEl)uiEl.appendChild(box);else document.body.appendChild(box);
-  const titleEl=box.querySelector('#dv-title'), bodyEl=box.querySelector('#dv-body');
-  let lastBlob=null;
+  const titleEl=box.querySelector('#dv-title'), bodyEl=box.querySelector('#dv-body'), hintEl=box.querySelector('#dv-hint'), frame=box.querySelector('.dv-frame');
+  let lastBlob=null, mode='table';
+  function setMode(m){
+    mode=m==='full'?'full':'table';
+    box.classList.remove('table','full');box.classList.add(mode);
+    hintEl.textContent=mode==='full'?'CLICK TO SHRINK  \u00b7  ESC':'CLICK TO ENLARGE';
+    if(window.DOCVIEW)window.DOCVIEW.mode=mode;
+  }
+  function syncFlag(on){window.DOCVIEW={on:!!on,mode};}
   function revoke(){if(lastBlob){try{URL.revokeObjectURL(lastBlob)}catch(e){}lastBlob=null;}}
   function render(doc,by){
     const d=doc||{};
@@ -1082,7 +1218,6 @@ window.hear=function(text,fromSpeech){
     const kind=d.kind||(d.src&&(/^data:image|blob:/.test(d.src)||/\.(png|jpe?g|gif|webp)$/i.test(d.fileName||d.title||''))?'image':d.text?'text':d.src?'file':'empty');
     if(kind==='image'&&d.src){
       const im=document.createElement('img');im.className='dv-img';im.alt=d.title||'document';im.src=d.src;
-      im.addEventListener('click',()=>im.classList.toggle('zoom'));
       bodyEl.appendChild(im);
     }else if(kind==='pdf'&&d.src){
       const fr=document.createElement('iframe');fr.className='dv-pdf';fr.title=d.title||'PDF';fr.src=d.src;
@@ -1096,19 +1231,27 @@ window.hear=function(text,fromSpeech){
       bodyEl.appendChild(p);
     }else if(d.thumb&&d.thumb.toDataURL){
       const im=document.createElement('img');im.className='dv-img';im.alt=d.title||'document';im.src=d.thumb.toDataURL('image/png');
-      im.addEventListener('click',()=>im.classList.toggle('zoom'));
       bodyEl.appendChild(im);
     }else{
       const pre=document.createElement('pre');pre.className='dv-text';
       pre.textContent=(d.title||'Document')+'\n\n'+((d.lines||[]).join('\n')||'No preview available.');
       bodyEl.appendChild(pre);
     }
-    box.classList.add('on');
+    setMode('table');
+    box.classList.add('on');syncFlag(true);
   }
-  function hide(){box.classList.remove('on');bodyEl.innerHTML='';}
-  window.showDocView=render;window.hideDocView=hide;
+  function hide(){box.classList.remove('on');setMode('table');bodyEl.innerHTML='';syncFlag(false);}
+  function toggleSize(){if(!box.classList.contains('on'))return;setMode(mode==='full'?'table':'full');}
+  window.showDocView=render;window.hideDocView=hide;window.toggleDocView=toggleSize;
+  frame.addEventListener('click',e=>{
+    if(e.target.closest('.dv-head'))return;
+    e.preventDefault();e.stopPropagation();toggleSize();
+  });
   box.querySelector('#dv-x').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();window.dismissDoc();});
-  box.querySelector('.dv-back').addEventListener('click',e=>{e.preventDefault();window.dismissDoc();});
+  box.querySelector('.dv-back').addEventListener('click',e=>{
+    e.preventDefault();
+    if(mode==='full')setMode('table');
+  });
   box.querySelector('#dv-add').addEventListener('click',e=>{
     e.preventDefault();e.stopPropagation();
     const fin=document.getElementById('fileIn');if(fin){UPL.dialog=true;fin.click();}
@@ -1119,7 +1262,10 @@ window.hear=function(text,fromSpeech){
   const _dis=window.dismissDoc;window.dismissDoc=function(){_dis();hide();revoke();};
   addEventListener('keydown',e=>{
     if(e.key!=='Escape')return;
-    if(window.meetP&&window.meetP()>.05&&window.MT&&MT.doc){e.preventDefault();e.stopPropagation();window.dismissDoc();toast('DOCUMENT CLOSED','150,210,255');}
+    if(!(window.meetP&&window.meetP()>.05&&window.MT&&MT.doc&&box.classList.contains('on')))return;
+    e.preventDefault();e.stopPropagation();
+    if(mode==='full'){setMode('table');return;}
+    window.dismissDoc();toast('DOCUMENT CLOSED','150,210,255');
   },true);
 })();
 
