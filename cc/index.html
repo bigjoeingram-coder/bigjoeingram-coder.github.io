@@ -250,11 +250,11 @@ const BOARD_CONFIG={
  refreshMs:30*60*1000,
  brainProviders:['chatgpt','claude','gemini','grok','custom'], // chosen per seat in an onboarding quiz (no connectors built yet)
  partners:[ // order = left-to-right order of the top strip
-  {key:'donna',name:'DONNA',aliases:['dona'],role:'CHIEF OF STAFF',color:[255,42,200],brain:{provider:'tbd',label:'TBD',connection:'<set during onboarding; no keys in this file>'},
+  {key:'donna',name:'DONNA',aliases:['dona','dahna'],role:'CHIEF OF STAFF',color:[255,42,200],brain:{provider:'tbd',label:'TBD',connection:'<set during onboarding; no keys in this file>'},
    team:[['Donna',1],['Content bot',1],['Lead intake',1],['Scheduler',1]]},
-  {key:'louis',name:'LOUIS',aliases:['lewis','louie'],role:'OPERATIONS',color:[0,110,255],brain:{provider:'tbd',label:'TBD',connection:'<set during onboarding; no keys in this file>'},
+  {key:'louis',name:'LOUIS',aliases:['lewis','louie','lou','lew','luis'],role:'OPERATIONS',color:[0,110,255],brain:{provider:'tbd',label:'TBD',connection:'<set during onboarding; no keys in this file>'},
    team:[['Louis',1],['Cody',1],['BDC agent 1',1],['BDC agent 2',0],['Reports bot',0]]},
-  {key:'nigel',name:'NIGEL',aliases:['nigil'],role:'EFFICIENCY',color:[255,122,26],brain:{provider:'grok',label:'Grok Bot',connection:'<Grok Bot agent id placeholder>'},
+  {key:'nigel',name:'NIGEL',aliases:['nigil','nijel','nidge','niguel','nagle','nigeria','niegel','naigel','nigal'],role:'EFFICIENCY',color:[255,122,26],brain:{provider:'grok',label:'Grok Bot',connection:'<Grok Bot agent id placeholder>'},
    team:[['Nigel',1],['Relay bot',0],['Associate A',0],['Associate B',0]]}],
  sections:[ // col L/R, weight = relative height; add a section = one line here + a summary/details renderer
   {id:'util',col:'L',weight:1.1,title:'EMPLOYEE UTILIZATION',color:[120,190,255]},
@@ -599,7 +599,7 @@ function fitUi(){const s=Math.min(innerWidth/1280,innerHeight/720);ui.style.tran
 cmd.focus({preventScroll:true});
 // ---- parse ----
 const ALIAS=()=>BOARD_CONFIG.partners.map((p,i)=>({i,key:p.key,words:[p.name.toLowerCase(),p.key].concat(p.aliases||[])}));
-function parseCmd(raw){const t=raw.trim(),low=t.toLowerCase();if(!t)return{k:'none'};
+function parseCmd(raw){const t=raw.trim(),low=t.toLowerCase().replace(/[^a-z0-9\s']/g,' ');if(!t)return{k:'none'};
  if(/\bhang\s*up\b|\bhangup\b|\bend(\s+the)?\s+call\b|\bthrow(\s+it)?\s+back(\s+up)?\b/.test(low))return{k:'hangup'};
  if(/\bstaff\s+meeting\b/.test(low))return{k:'meeting'};
  if(/\b(end|close|stop)\s+(the\s+)?(staff\s+)?meeting\b|\bgo sell something\b|\bthat'?s all\b/.test(low))return{k:'endmeeting'};
@@ -895,6 +895,64 @@ window.HANGUP={x:555,y:598,w:170,h:30};
     if(window.meetP&&window.meetP()>.5)return;
     if(window.CALLOVR&&window.CALLOVR.end===null){window.releasePartner();try{document.getElementById('cmd').value='';document.getElementById('cmd').focus({preventScroll:true})}catch(err){}toast('HUNG UP','255,64,64');}
   },true);
+})();
+
+
+
+// ===== Speak a bare name (no "hey"): Web Speech API uses the same command path as typing
+window.hear=function(text,fromSpeech){const q=String(text||'').trim();if(!q)return{k:'none'};
+  const c=window.parseCmd(q);
+  const ok=c&&(c.k==='partner'||c.k==='meeting'||c.k==='endmeeting'||c.k==='hangup'||/^(help|\?|refresh|reload|update|mute|unmute)$/i.test(q));
+  if(fromSpeech&&!ok)return c||{k:'none'};
+  return window.runCommand(q);};
+(function(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  window.SPEECH={ok:!!SR,err:null,listening:false,armed:false};
+  const cmd=document.getElementById('cmd');
+  const badge=document.createElement('div');badge.id='micbadge';
+  badge.style.cssText='position:absolute;left:860px;top:690px;height:22px;padding:0 8px;line-height:22px;font:700 9px "IBM Plex Mono",monospace;letter-spacing:1px;color:rgba(150,180,255,.7);pointer-events:auto;cursor:pointer;z-index:6';
+  badge.textContent='MIC OFF';
+  const uiEl=document.getElementById('ui');if(uiEl)uiEl.appendChild(badge);else document.body.appendChild(badge);
+  function setBadge(mode){ // on | off | need
+    badge.dataset.mode=mode;
+    if(mode==='on'){badge.textContent='LISTENING';badge.style.color='#2ee59d';badge.style.border='1px solid rgba(46,229,157,.6)';}
+    else if(mode==='need'){badge.textContent='CLICK TO ENABLE MIC';badge.style.color='rgb(255,200,120)';badge.style.border='1px solid rgba(255,200,120,.7)';}
+    else{badge.textContent='MIC OFF';badge.style.color='rgba(150,180,255,.7)';badge.style.border='1px solid rgba(0,110,255,.4)';}
+  }
+  setBadge(SR?'need':'off');
+  if(!SR){badge.textContent='NO MIC API';return;}
+  const rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang='en-US';rec.maxAlternatives=4;
+  let hold=0,asked=false;
+  function speaking(){try{return !!(window.speechSynthesis&&speechSynthesis.speaking)}catch(e){return false}}
+  function take(ev){
+    if(speaking()||nowS()<hold)return;
+    const seen=[];
+    for(let i=ev.resultIndex;i<ev.results.length;i++){
+      const r=ev.results[i];if(!r.isFinal)continue;
+      for(let j=0;j<r.length;j++){const t=(r[j].transcript||'').trim();if(t&&!seen.includes(t))seen.push(t);}
+    }
+    for(const t of seen){const res=window.hear(t,true);if(res&&res.k&&res.k!=='none'&&res.k!=='unknown'&&res.k!=='team'){hold=nowS()+1.2;return;}}
+  }
+  rec.onresult=take;
+  rec.onstart=()=>{window.SPEECH.listening=true;window.SPEECH.err=null;setBadge('on');};
+  rec.onend=()=>{window.SPEECH.listening=false;if(window.SPEECH.armed&&!document.hidden)setTimeout(go,250);else if(!window.SPEECH.listening)setBadge(window.SPEECH.armed?'need':'need');};
+  rec.onerror=e=>{window.SPEECH.err=e.error||String(e);window.SPEECH.listening=false;
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){window.SPEECH.armed=false;setBadge('need');try{toast('CLICK ALLOW SO THE BOARD CAN HEAR NAMES','255,200,120')}catch(err){}}};
+  function go(){try{rec.start();window.SPEECH.armed=true;}catch(e){}}
+  async function arm(){
+    if(document.hidden)return;
+    if(!asked){asked=true;
+      try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const s=await navigator.mediaDevices.getUserMedia({audio:true});(s.getTracks()||[]).forEach(tr=>tr.stop());}}
+      catch(e){window.SPEECH.err='not-allowed';setBadge('need');try{toast('CLICK ALLOW SO THE BOARD CAN HEAR NAMES','255,200,120')}catch(err){}return;}
+    }
+    go();
+  }
+  badge.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();arm();});
+  addEventListener('pointerdown',()=>{if(!window.SPEECH.listening)arm();},true);
+  addEventListener('keydown',()=>{if(!window.SPEECH.listening)arm();},true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){try{rec.stop()}catch(e){}}else if(window.SPEECH.armed)go();});
+  window.SPEECH.rec=rec;window.SPEECH.start=arm;
+  setTimeout(()=>{if(!window.SPEECH.listening)setBadge('need');arm();},600);
 })();
 
 window.frame=frame;
