@@ -1042,7 +1042,7 @@ const GM=window.GM=(function(){const Pz=window.GENIUS_POSES||{},box=document.cre
   plane.classList.remove('on');void plane.offsetWidth;plane.classList.add('on');
   planeFlights++;
  }
- function set(s,meta){const partyOn=!!(window.PARTY&&window.PARTY.on&&(Pz.dj||document.querySelector('#mascot img[data-p=dj]')));const pose=partyOn?'dj':(s==='onit'||s==='listening'?'onit':s==='done'?'done':'idle');if(s===st&&box.dataset.st===s&&box.querySelector('img.on')&&box.querySelector('img.on').dataset.p===pose){if(s==='onit'&&meta&&meta.fly&&planeFlights<2)flyTo(meta.seat);return;}st=s;box.dataset.st=partyOn?'dj':s;box.querySelectorAll('img').forEach(im=>im.classList.toggle('on',im.dataset.p===pose));
+ function set(s,meta){const partyOn=!!(window.PARTY&&window.PARTY.on);const pose=partyOn?'dj':(s==='onit'||s==='listening'?'onit':s==='done'?'done':'idle');if(s===st&&box.dataset.st===(partyOn?'dj':s)){if(s==='onit'&&meta&&meta.fly&&planeFlights<2)flyTo(meta.seat);return;}st=s;box.dataset.st=partyOn?'dj':s;box.querySelectorAll('img').forEach(im=>im.classList.toggle('on',!partyOn&&im.dataset.p===pose));const dv=document.getElementById('djvid');if(dv)dv.classList.toggle('on',partyOn);
   cap.textContent=partyOn?'GENIUS \u00b7 DJ':{idle:'GENIUS \u00b7 IDLE',listening:'GENIUS \u00b7 LISTENING',onit:'GENIUS \u00b7 ON IT',done:'GENIUS \u00b7 DONE'}[s];clearInterval(timer);timer=setInterval(frame,1000/(FPS[s]||5));
   box.classList.toggle('busy',s==='onit'||s==='listening');
   const inflight=s==='onit'||s==='listening'||s==='done';
@@ -1410,13 +1410,12 @@ window.hear=function(text,fromSpeech){
     '@keyframes partyPulse{0%,100%{opacity:.05}50%{opacity:.28}}'+
     '@keyframes partyBeam{from{transform:skewX(-8deg) translateX(-8px)}to{transform:skewX(8deg) translateX(8px)}}'+
     '@keyframes partyEdge{0%{border-color:rgba(255,45,212,.6)}33%{border-color:rgba(0,180,255,.6)}66%{border-color:rgba(255,225,70,.6)}100%{border-color:rgba(255,45,212,.6)}}'+
-    '#mascot.dj{overflow:hidden;z-index:19;border-color:#7CFF6B;transform-origin:50% 100%;animation:geniusBob .6s ease-in-out infinite}'+
+    '#mascot.dj{overflow:hidden;z-index:19;width:260px;height:140px;border-color:#7CFF6B;transform-origin:50% 100%;animation:geniusBob .6s ease-in-out infinite}'+
     '#mascot.dj .cap{color:#7CFF6B}'+
-    '#mascot.dj img[data-p=dj]{object-position:50% 45%}'+
-    '#mascot.dj img[data-p=dj].on{animation:djWiggle .6s ease-in-out infinite}'+
-    '@keyframes geniusBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.05)}}'+
-    '@keyframes djWiggle{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}'+
-    '#mascot.dj.calm,#mascot.dj.calm img[data-p=dj].on{animation:none}';
+    '#mascot #djvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;border:0;background:#000}'+
+    '#mascot #djvid.on{opacity:1}'+
+    '@keyframes geniusBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}'+
+    '#mascot.dj.calm{animation:none}';
   document.head.appendChild(css);
   const fx=document.createElement('div');fx.id='partyfx';
   fx.innerHTML='<div class="wash"></div><div class="flash"></div><div class="beam a"></div><div class="beam b"></div><div class="beam c"></div><div class="edge"></div>';
@@ -1438,22 +1437,38 @@ window.hear=function(text,fromSpeech){
   }
   function stopBeat(){const ac=PARTY.ac;PARTY.ac=null;if(!ac)return;try{const g=ac.createGain();ac.close()}catch(e){}}
 
+  function loadDjSrc(cb){
+    if(window.GENIUS_DJ){cb(window.GENIUS_DJ);return;}
+    let s=document.getElementById('djjs');
+    if(!s){s=document.createElement('script');s.id='djjs';s.src='../assets/genius-dj.js';document.head.appendChild(s);}
+    s.addEventListener('load',()=>cb(window.GENIUS_DJ||''),{once:true});
+    s.addEventListener('error',()=>cb(''),{once:true});
+  }
   function djOn(){
     const box=document.getElementById('mascot');if(!box)return;
     if(window.loadCuts)window.loadCuts();
     box.classList.add('dj');if(reduce())box.classList.add('calm');
-    const Pz=window.GENIUS_POSES||{};
-    let im=box.querySelector('img[data-p="dj"]');
-    if(!im){im=document.createElement('img');im.dataset.p='dj';im.alt='Genius DJ';box.insertBefore(im,box.querySelector('canvas'));}
-    if(Pz.dj&&im.src!==Pz.dj)im.src=Pz.dj;
-    box.querySelectorAll('img').forEach(el=>el.classList.toggle('on',el.dataset.p==='dj'));
-    const cap=box.querySelector('.cap');if(cap){PARTY._cap=cap.textContent;cap.textContent='GENIUS \u00b7 DJ';}
     const kit=document.getElementById('djkit');if(kit)kit.remove();
+    box.querySelectorAll('img').forEach(el=>el.classList.remove('on'));
+    const cap=box.querySelector('.cap');if(cap){PARTY._cap=cap.textContent;cap.textContent='GENIUS \u00b7 DJ';}
+    loadDjSrc(src=>{
+      if(!(window.PARTY&&window.PARTY.on)||!src)return;
+      let v=document.getElementById('djvid');
+      if(!v){v=document.createElement('video');v.id='djvid';v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-label','Genius DJ');box.insertBefore(v,box.querySelector('canvas')||box.firstChild);}
+      if(v.src!==src)v.src=src;
+      v.classList.add('on');
+      const play=()=>v.play().catch(()=>{});
+      if(v.readyState>=2)play();else v.addEventListener('canplay',play,{once:true});
+    });
   }
   function djOff(){
     const box=document.getElementById('mascot');if(!box)return;
     box.classList.remove('dj','calm');
     const kit=document.getElementById('djkit');if(kit)kit.remove();
+    const v=document.getElementById('djvid');
+    if(v){try{v.pause();}catch(e){}v.classList.remove('on');v.removeAttribute('src');try{v.load();}catch(e){}v.remove();}
+    const tag=document.getElementById('djjs');if(tag)tag.remove();
+    try{delete window.GENIUS_DJ;}catch(e){window.GENIUS_DJ='';}
     const cap=box.querySelector('.cap');if(cap&&PARTY._cap)cap.textContent=PARTY._cap;
     const st=(window.GM&&window.GM.state)||'idle';
     const pose=st==='onit'||st==='listening'?'onit':st==='done'?'done':'idle';
