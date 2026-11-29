@@ -549,7 +549,7 @@ if(!MEETDEMO&&!DEMO){const cv2=document.getElementById('c');
   if(meetP()>.5)for(const id in MDOCS){const a=SM[id];if(a&&inR(a,x,y)){DRAG.on=true;DRAG.id=id;DRAG.x=x;DRAG.y=y;return;}}});
  addEventListener('mousemove',e=>{if(DRAG.on){const[x,y]=pt(e);DRAG.x=x;DRAG.y=y;}});
  addEventListener('mouseup',e=>{if(DRAG.on){const[x,y]=pt(e);if(inTable(x,y))presentDoc('JOE',DRAG.id);DRAG.on=false;}});
- addEventListener('keydown',e=>{const k=e.key;if(e.target&&e.target.id==='cmd'){if((k==='m'||k==='M')&&e.target.value===''&&meetP()<.5){e.preventDefault();startMeeting();}else if(k==='Escape'&&meetP()>.5&&!EXPID)endMeeting();return;}if(k==='m'||k==='M'){if(meetP()<.5)startMeeting();}else if(k==='x'||k==='X')dismissDoc();else if((k==='d'||k==='D')&&meetP()>.5)meetingDecision();else if(k==='Escape'&&!EXPID&&meetP()>.5)endMeeting();});}
+ addEventListener('keydown',e=>{const k=e.key;if(e.target&&e.target.id==='cmd'){const empty=!e.target.value;if((k==='m'||k==='M')&&empty&&meetP()<.5){e.preventDefault();startMeeting();return;}if(empty&&meetP()>.5){if(k==='d'||k==='D'){e.preventDefault();meetingDecision();return;}if(k==='x'||k==='X'){e.preventDefault();dismissDoc();return;}if(k==='Escape'){e.preventDefault();if(MT.doc){dismissDoc();toast('DOCUMENT CLOSED','150,210,255');}else if(!EXPID)endMeeting();return;}}if(k==='Escape'&&meetP()>.5&&!EXPID){if(MT.doc)dismissDoc();else endMeeting();}return;}if(k==='m'||k==='M'){if(meetP()<.5)startMeeting();}else if(k==='x'||k==='X')dismissDoc();else if((k==='d'||k==='D')&&meetP()>.5)meetingDecision();else if(k==='Escape'&&!EXPID&&meetP()>.5)endMeeting();});}
 
 window.PDBG={get id(){return EXPID},PROG,SM};
 window.panelsDraw=function(Tabs,act){
@@ -590,7 +590,7 @@ function toast(text,col){TOAST.t0=window.TABS||0;TOAST.text=text;TOAST.col=col||
 function drawToast(Tt){const a=Tt-TOAST.t0;if(a<0||a>3)return;const al=Math.min(1,a/.15,(3-a)/.5);ctx.save();ctx.globalAlpha=al;ctx.font='600 12px "IBM Plex Mono",monospace';const w=ctx.measureText(TOAST.text).width+28,x=640-w/2,y=626-(1-Math.min(1,a/.15))*8;
  ctx.fillStyle='rgba(2,10,30,.95)';ctx.fillRect(x,y,w,26);ctx.strokeStyle=`rgb(${TOAST.col})`;ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,26);ctx.lineWidth=1;tx(TOAST.text,640,y+17,12,'#fff','center',600);ctx.restore();}
 const ui=document.createElement('div');ui.id='ui';ui.style.cssText='position:absolute;left:0;top:0;width:1280px;height:720px;pointer-events:none;transform-origin:0 0';
-const cmd=document.createElement('input');cmd.id='cmd';cmd.type='text';cmd.autocomplete='off';cmd.spellcheck=false;cmd.autofocus=true;cmd.placeholder='TYPE OR SAY: LOUIS \u00b7 DONNA \u00b7 NIGEL \u00b7 STAFF MEETING \u00b7 HELP';
+const cmd=document.createElement('input');cmd.id='cmd';cmd.type='text';cmd.autocomplete='off';cmd.spellcheck=false;cmd.autofocus=true;cmd.placeholder='HEY NIGEL · DISMISS DOC · CAPTURE DECISION · END MEETING / LET’S GO TO WORK';
 cmd.style.cssText='position:absolute;left:430px;top:688px;width:420px;height:26px;box-sizing:border-box;background:rgba(2,10,30,.92);color:#fff;border:1px solid rgba(0,110,255,.8);padding:0 12px;font:600 12px "IBM Plex Mono",monospace;letter-spacing:.3px;outline:none;pointer-events:auto;text-align:center';
 const sty=document.createElement('style');sty.textContent='#cmd::placeholder{color:rgba(120,160,255,.6);font-weight:400;font-size:10px}#cmd:focus{border-color:rgb(255,31,206);box-shadow:0 0 10px rgba(255,31,206,.45)}';document.head.appendChild(sty);
 const fin=document.createElement('input');fin.type='file';fin.id='fileIn';fin.style.display='none';fin.accept='.txt,.md,.csv,.json,.pdf,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx';
@@ -602,7 +602,7 @@ const ALIAS=()=>BOARD_CONFIG.partners.map((p,i)=>({i,key:p.key,words:[p.name.toL
 function parseCmd(raw){const t=raw.trim(),low=t.toLowerCase().replace(/[^a-z0-9\s']/g,' ');if(!t)return{k:'none'};
  if(/\bhang\s*up\b|\bhangup\b|\bend(\s+the)?\s+call\b|\bthrow(\s+it)?\s+back(\s+up)?\b/.test(low))return{k:'hangup'};
  if(/\bstaff\s+meeting\b/.test(low))return{k:'meeting'};
- if(/\b(end|close|stop)\s+(the\s+)?(staff\s+)?meeting\b|\bgo sell something\b|\bthat'?s all\b/.test(low))return{k:'endmeeting'};
+ if(/\b(end|close|stop)\s+(the\s+)?(staff\s+)?meeting\b|\b(let'?s|lets)\s+go\s+to\s+work\b|\bgo sell something\b|\bthat'?s all(\s*,?\s*go sell something)?\b/.test(low))return{k:'endmeeting'};
  let best=null;ALIAS().forEach(a=>a.words.forEach(w=>{const m=new RegExp('\\b'+w.replace(/[^a-z]/g,'')+'\\b').exec(low);if(m&&(!best||m.index<best.at))best={at:m.index,i:a.i,key:a.key};}));
  if(best)return{k:'partner',i:best.i,key:best.key,rest:t};
  return{k:'team',text:t};}
@@ -632,11 +632,16 @@ const ADDB={x:798,y:418,w:62,h:58};
 const shortName=(n,m)=>n.length<=m?n:n.slice(0,m-4)+'\u2026'+n.slice(n.lastIndexOf('.'));
 async function ingestFile(f){if(UPL.busy||!f)return;UPL.busy=true;UPL.phase='processing';UPL.t0=window.TABS||0;UPL.name=f.name;UPL.doc=null;
  const ext=((f.name.split('.').pop()||'FILE').toUpperCase()).slice(0,5),kb=f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1024))+' KB';
- let lines=null,thumb=null;
- try{if(/^text\//.test(f.type)||/\.(txt|md|csv|json|log)$/i.test(f.name)){lines=(await f.slice(0,4000).text()).split(/\r?\n/).filter(x=>x.trim()).slice(0,4).map(x=>x.slice(0,36));}
-  else if(/^image\//.test(f.type)){const bm=await createImageBitmap(f);const k=Math.min(1,320/bm.width,200/bm.height),c=document.createElement('canvas');c.width=Math.max(1,bm.width*k);c.height=Math.max(1,bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close();thumb=c;}}catch(e){}
- if(!lines&&!thumb)lines=['File: '+shortName(f.name,28),'Type: '+ext+' document','Size: '+kb,'(preview not rendered)'];
- UPL.doc={title:shortName(f.name,34),short:shortName(f.name,19),owner:'JOE \u00b7 '+ext,date:CC.time(null,{month:'short',day:'numeric'}),lines:lines||[],thumb,up:true};}
+ const when=(window.CC&&CC.time)?CC.time(null,{month:'short',day:'numeric'}):'';
+ let lines=null,thumb=null,src=null,text=null,kind='file';
+ try{
+  if(/^text\//.test(f.type)||/\.(txt|md|csv|json|log)$/i.test(f.name)){text=await f.slice(0,250000).text();lines=text.split(/\r?\n/).filter(x=>x.trim()).slice(0,8).map(x=>x.slice(0,80));kind='text';}
+  else if(/^image\//.test(f.type)||/\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name)){src=URL.createObjectURL(f);kind='image';const bm=await createImageBitmap(f);const k=Math.min(1,320/bm.width,200/bm.height),c=document.createElement('canvas');c.width=Math.max(1,bm.width*k);c.height=Math.max(1,bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close();thumb=c;}
+  else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){src=URL.createObjectURL(f);kind='pdf';}
+  else {src=URL.createObjectURL(f);kind='file';}
+ }catch(e){}
+ if(!lines&&!thumb&&!src)lines=['File: '+shortName(f.name,28),'Type: '+ext+' document','Size: '+kb,'(preview not rendered)'];
+ UPL.doc={title:shortName(f.name,48),short:shortName(f.name,22),owner:'JOE \u00b7 '+ext,date:when,lines:lines||[],thumb,up:true,src,text,kind,fileName:f.name,size:kb};}
 function drawUpload(Tt){if(meetP()<.5)return;
  const hot=UPL.phase==='processing';ctx.save();ctx.fillStyle=hot?'rgba(0,110,255,.25)':'rgba(2,10,30,.92)';ctx.fillRect(ADDB.x,ADDB.y,ADDB.w,ADDB.h);ctx.strokeStyle=hot?'rgb(150,210,255)':'rgba(0,110,255,.85)';ctx.lineWidth=1.5;ctx.strokeRect(ADDB.x,ADDB.y,ADDB.w,ADDB.h);ctx.lineWidth=1;
  const fx=ADDB.x+ADDB.w/2-15,fy=ADDB.y+8;ctx.fillStyle='rgb(255,200,120)';ctx.fillRect(fx,fy,13,6);ctx.fillStyle='rgb(255,170,60)';ctx.fillRect(fx,fy+5,30,20);
@@ -776,7 +781,31 @@ function details(id){if(!F)return;const r=LV[id];if(!r)return;try{r.det()}catch(
 function relayRows(){return[];}
 function capTarget(){const a=SM.relay;return[a.x+190,a.y+60];}
 // decision capture: copies the text for Joe to post; this page never writes to the Relay itself
-window.captureDecision=async function(text){EXPID=null;CAP={t0:window.TABS||0,text,stamp:ptStamp(),status:'draft'};try{await navigator.clipboard.writeText('DECISION ('+CAP.stamp+'): '+text);}catch(e){}return false;};
+window.captureDecision=async function(text){EXPID=null;
+  const draft=String(text||('Decision in staff meeting: '+((window.MT&&(MT.doc||MT.lastDoc))?((MT.doc||MT.lastDoc).fileName||(MT.doc||MT.lastDoc).title):'agenda')));
+  CAP={t0:window.TABS||0,text:draft,stamp:ptStamp(),status:'draft'};
+  const payload='DECISION ('+CAP.stamp+'): '+draft;
+  let copied=false;try{await navigator.clipboard.writeText(payload);copied=true;}catch(e){}
+  showDecisionPanel(draft,copied,CAP.stamp);
+  toast(copied?'DECISION COPIED \u00b7 NOT LOGGED TO THE RELAY':'DECISION READY \u00b7 NOT LOGGED TO THE RELAY','255,200,40');
+  return false;};
+function showDecisionPanel(text,copied,stamp){
+  let p=document.getElementById('decpanel');
+  if(!p){
+    p=document.createElement('div');p.id='decpanel';
+    const uiEl=document.getElementById('ui');if(uiEl)uiEl.appendChild(p);else document.body.appendChild(p);
+    const st=document.createElement('style');st.textContent='#decpanel{display:none;position:absolute;left:300px;top:120px;width:680px;z-index:22;pointer-events:auto;background:#06101f;border:1px solid rgb(0,110,255);padding:14px 16px 16px;box-shadow:0 14px 50px rgba(0,0,0,.65);color:#e8f0ff;font:13px "IBM Plex Mono",monospace}#decpanel.on{display:block}#decpanel h2{margin:0 0 8px;font:700 14px "IBM Plex Mono",monospace;letter-spacing:1px;color:#fff}#decpanel textarea{width:100%;height:110px;box-sizing:border-box;background:#02060f;color:#fff;border:1px solid rgba(0,110,255,.7);padding:8px;font:13px/1.4 "IBM Plex Mono",monospace;resize:vertical}#decpanel .note{margin:8px 0 12px;color:rgba(255,200,120,.95);font-size:12px;line-height:1.45}#decpanel button{font:700 11px "IBM Plex Mono",monospace;color:#dfe8ff;background:rgba(0,70,222,.3);border:1px solid rgba(0,110,255,.8);padding:6px 12px;margin-right:8px;cursor:pointer}#decpanel button.ok{background:#0a4a2a;border-color:#2ee59d}';
+    document.head.appendChild(st);
+  }
+  p.innerHTML='<h2>CAPTURE DECISION</h2><textarea id="dectext"></textarea><div class="note" id="decnote"></div><button type="button" class="ok" id="deccopy">COPY AGAIN</button><button type="button" id="decdone">DONE</button>';
+  p.classList.add('on');
+  const ta=p.querySelector('#dectext');ta.value=text;ta.focus();ta.select();
+  p.querySelector('#decnote').textContent=(copied?'Copied to your clipboard. ':'Could not copy automatically. ')+'This is not logged to the Relay \u2014 the Command Center never writes to the Relay. Paste it where you want it posted.';
+  const recopy=async()=>{const v=ta.value;CAP&&(CAP.text=v);try{await navigator.clipboard.writeText('DECISION ('+(stamp||'')+'): '+v);toast('DECISION COPIED \u00b7 NOT LOGGED TO THE RELAY','255,200,40');}catch(e){toast('COPY FAILED \u2014 SELECT AND COPY THE TEXT','255,64,64');}};
+  p.querySelector('#deccopy').onclick=recopy;
+  p.querySelector('#decdone').onclick=()=>{p.classList.remove('on');try{document.getElementById('cmd').focus({preventScroll:true})}catch(e){}};
+}
+
 STLAB.draft='COPIED \u00b7 NOT LOGGED';STCOL.draft='255,200,40';
 function buildDocs(){for(const k in MDOCS)delete MDOCS[k];const day=ptDay(),add=(id,title,owner,lines)=>{MDOCS[id]={title,owner,date:day,lines:lines.length?lines:['NO FEED']};};
  const o=utilOverall();add('util','Employee Utilization','ALL SEATS',D.agents.data?[o.a+'/'+o.b+' active today',D.working+' working now'].concat(BOARD_CONFIG.partners.map(p=>{const t=teamOf(p.key);return p.name+' '+t.filter(r=>r.state!=='quiet').length+'/'+t.length})):[]);
@@ -829,11 +858,18 @@ window.VAMP=function(T){if(SPKS.tts){const k=Math.exp(-(nowS()-SPKS.bt)*5);retur
 window.SPEAKNOW=function(i,ph){return i===SPKS.i&&nowS()<SPKS.t1&&(ph===undefined||ph>=DOWN);};
 window.speakAs=function(i,text,delay){const t0=nowS()+(delay||0);SPKS.i=i;SPKS.tts=false;SPKS.t1=t0+2.6;
  if(MUTED||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
-  let st0=0;u.onstart=()=>{st0=nowS();SPKS.tts=true;SPKS.bt=nowS();SPKS.t1=nowS()+8;};u.onboundary=()=>{SPKS.bt=nowS();};
-  u.onend=()=>{const real=st0&&nowS()-st0>.5;SPKS.tts=false;SPKS.t1=real?nowS()+.15:Math.max(SPKS.t1>nowS()+7?0:SPKS.t1,(st0||nowS())+2.6);};u.onerror=()=>{SPKS.tts=false;SPKS.t1=Math.max(nowS()+.2,(st0||nowS())+2.6);};
+  let st0=0;
+  const muteMic=on=>{if(!window.SPEECH)return;window.SPEECH.muteUntil=nowS()+(on?30:1.5);if(on&&window.SPEECH.pause)window.SPEECH.pause();if(!on&&window.SPEECH.resume)window.SPEECH.resume(1.5);};
+  u.onstart=()=>{st0=nowS();SPKS.tts=true;SPKS.bt=nowS();SPKS.t1=nowS()+8;muteMic(true);};
+  u.onboundary=()=>{SPKS.bt=nowS();};
+  u.onend=()=>{const real=st0&&nowS()-st0>.5;SPKS.tts=false;SPKS.t1=real?nowS()+.15:Math.max(SPKS.t1>nowS()+7?0:SPKS.t1,(st0||nowS())+2.6);muteMic(false);};
+  u.onerror=()=>{SPKS.tts=false;SPKS.t1=Math.max(nowS()+.2,(st0||nowS())+2.6);muteMic(false);};
   setTimeout(()=>{if(SPKS.i===i)speechSynthesis.speak(u);},(delay||0)*1000);}catch(e){}};
-const _call=window.callPartner;window.callPartner=function(i){_call(i);window.speakAs(i,BOARD_CONFIG.partners[i].name.charAt(0)+BOARD_CONFIG.partners[i].name.slice(1).toLowerCase()+' here.',DOWN);};
+const _call=window.callPartner;window.callPartner=function(i){const on=window.CALLOVR&&window.CALLOVR.end===null&&window.CALLOVR.i===i;if(on)return{k:'already'};_call(i);window.SPEECH&&(window.SPEECH.greetCount=(window.SPEECH.greetCount||0)+1);window.speakAs(i,'Here, Joe. What do you need?',DOWN);return{k:'called',i};};
 const _rel=window.releasePartner;window.releasePartner=function(){SPKS.t1=0;try{speechSynthesis.cancel()}catch(e){}_rel();};
+const _startMeet=window.startMeeting;window.startMeeting=function(){_startMeet();if(window.SPEECH){window.SPEECH.lastKey='meeting';window.SPEECH.lastAt=nowS();}};
+const _endMeet=window.endMeeting;window.endMeeting=function(){_endMeet();if(window.SPEECH){window.SPEECH.lastKey='endmeeting';window.SPEECH.lastAt=nowS();}};
+
 // ===== drag / spin the rock; it eases back into its tumble
 const RD=window.RD={rx:0,ry:0,vx:0,vy:0,on:false,lx:0,ly:0,lt:0};
 (function(){const c=document.getElementById('c'),pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height];};
@@ -857,8 +893,11 @@ const css2=document.createElement('style');css2.textContent='#cmdout{position:ab
 const E=CC.esc;function showOut(html){out.innerHTML=html+'<div style="margin-top:8px;text-align:right"><button id="cmdclose">Close</button></div>';out.classList.add('on');$s('cmdclose').onclick=hideOut;}
 function hideOut(){out.classList.remove('on');}addEventListener('keydown',e=>{if(e.key==='Escape')hideOut();});
 window.runCommand=function(raw){const q=raw.trim(),ql=q.toLowerCase();if(!q)return{k:'none'};hideOut();
+ if(window.MT&&MT.doc&&/^(close( it| (the )?(doc|document|file))?|dismiss( the)?( doc|document|file)?|put it away)$/.test(ql)){window.dismissDoc();toast('DOCUMENT CLOSED','150,210,255');return{k:'closedoc'};}
+ if(/^(capture( the)? decision|capture it)$/.test(ql)){if(meetP()>.5){window.meetingDecision();toast('DECISION CAPTURED \u00b7 COPIED FOR YOU TO POST','46,214,110');}else toast('START A STAFF MEETING FIRST','255,200,120');return{k:'decision'};}
+ 
  if(/^(hang\s*up|hangup|end(\s+the)?\s+call|throw(\s+it)?\s+back(\s+up)?)$/.test(ql)){if(meetP()>.5){endMeeting();toast('MEETING ENDED','255,200,120');return{k:'hangup'};}if(window.CALLOVR&&window.CALLOVR.end===null){window.releasePartner();toast('HUNG UP','255,64,64');return{k:'hangup'};}toast('NO CALL IN PROGRESS');return{k:'hangup'};}
- if(/^(help|\?)$/.test(ql)){showOut('<b>Commands</b><pre>Louis | Donna | Nigel   or click their office: that rock drops to center\nHang up | throw it back up | Hang Up button | Esc   send them back to the office (the rock goes invisible)\nstaff meeting            all three join the Boardroom (end meeting / hang up / Esc)\nrefresh                  pull the feed now\nopen relay | desk | sales | kpi | biz | util | ideas | genius | proflow\ntv | ideaq | projects    open those boards\nmute | unmute            partner voice on/off\nDonna, &lt;task&gt;            draft a task for a partner or agent to copy</pre><span class="m">Messages are drafted for you to copy and post. The Command Center never posts by itself.</span>');return{k:'help'};}
+ if(/^(help|\?)$/.test(ql)){showOut('<b>Commands</b><pre>Type Louis, Donna or Nigel, or click their office\nSay \u201cHey Nigel\u201d or \u201cNigel, talk to me\u201d (a bare spoken name is ignored)\nHang up                    end a 1:1 call\nHey staff meeting          all three join the Boardroom\nDismiss doc / close it     close the open document (X)\nCapture decision           copy the decision (D)\nEnd meeting / let\u2019s go to work / go sell something</pre><span class="m">Messages are drafted for you to copy and post. The Command Center never posts by itself.</span>');return{k:'help'};}
  if(/^(refresh|reload|update)$/.test(ql)){pull(true);toast('PULLING THE FEED\u2026');return{k:'refresh'};}
  if(ql==='mute'||ql==='unmute'){MUTED=ql==='mute';try{localStorage.setItem('cc_mute',MUTED?'1':'0')}catch(e){}toast(MUTED?'PARTNER VOICE MUTED':'PARTNER VOICE ON');return{k:ql};}
  if(ql==='tv'){const k=CC.key();window.open('../tv/'+(k?'#k='+encodeURIComponent(k):''),'_blank');return{k:'tv'};}
@@ -868,7 +907,7 @@ window.runCommand=function(raw){const q=raw.trim(),ql=q.toLowerCase();if(!q)retu
  if(c.k==='hangup'){if(meetP()>.5){endMeeting();toast('MEETING ENDED','255,200,120');return c;}if(window.CALLOVR&&window.CALLOVR.end===null){window.releasePartner();toast('HUNG UP','255,64,64');return c;}toast('NO CALL IN PROGRESS');return c;}
  if(c.k==='meeting'||c.k==='endmeeting'){if(c.k==='meeting'){window.CALLOVR=null;if(meetP()<.5)startMeeting();toast('BOARDROOM \u00b7 STAFF MEETING \u00b7 ALL THREE SEATED','255,43,214');}else{if(meetP()>.5){endMeeting();toast('MEETING ENDED','255,200,120');}else toast('NO MEETING IN PROGRESS');}return c;}
  m=q.match(/^@?([A-Za-z]+)[,:]?\s+(.+)$/);const who=m&&AGENTS().find(a=>a.toLowerCase()===m[1].toLowerCase());
- if(c.k==='partner'){const p=BOARD_CONFIG.partners[c.i];if(meetP()>.5){window.speakAs(c.i,p.name.charAt(0)+p.name.slice(1).toLowerCase()+' here.',0);toast(p.name+' HAS THE FLOOR',p.color.join(','));}
+ if(c.k==='partner'){const p=BOARD_CONFIG.partners[c.i];if(meetP()>.5){window.speakAs(c.i,'Here, Joe. What do you need?',0);toast(p.name+' HAS THE FLOOR',p.color.join(','));}
   else{window.callPartner(c.i);toast(p.name+' \u2192 CENTER \u00b7 HANG UP, THROW IT BACK UP, OR ESC',p.color.join(','));}}
  if(who){const msg=`${who}: ${m[2].trim()}\n\u2014 Joe (from the Command Center, ${CC.time(null,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} PT)`;window._draft=msg;
   showOut(`<b>Draft for ${E(who)}</b> <span class="m">\u00b7 not sent</span><pre>${E(msg)}</pre><button id="cpy">Copy</button><a href="${LINKS.slack}" target="_blank" rel="noopener">Open #executive-control-tower \u2197</a>`);$s('cpy').onclick=function(){navigator.clipboard.writeText(window._draft).then(()=>this.textContent='Copied \u2713');};return{k:'draft',who};}
@@ -899,46 +938,99 @@ window.HANGUP={x:555,y:598,w:170,h:30};
 
 
 
-// ===== Speak a bare name (no "hey"): Web Speech API uses the same command path as typing
-window.hear=function(text,fromSpeech){const q=String(text||'').trim();if(!q)return{k:'none'};
+
+// ===== Voice: "Hey Nigel" or "Nigel, talk to me" (a bare name is ignored). Hang up and meeting-end phrases need no wake word.
+window.speechWake=function(raw){
+  const low=String(raw||'').toLowerCase().replace(/[^a-z0-9\s']/g,' ').replace(/\s+/g,' ').trim();
+  if(!low)return null;
+  if(/\bhey\s+(a\s+)?staff\s+meeting\b/.test(low)||/\bstart(\s+a)?\s+staff\s+meeting\b/.test(low))return{k:'meeting'};
+  const al=window.parseCmd&&null;
+  const list=(typeof BOARD_CONFIG!=='undefined'&&BOARD_CONFIG.partners)?BOARD_CONFIG.partners.map((p,i)=>({i,key:p.key,words:[p.name.toLowerCase(),p.key].concat(p.aliases||[])})):[]
+  let best=null;
+  list.forEach(a=>a.words.forEach(w=>{
+    const tok=w.replace(/[^a-z]/g,''); if(!tok)return;
+    const hey=new RegExp('\\bhey\\s+'+tok+'\\b').exec(low);
+    const talk=new RegExp('\\b'+tok+'\\s*,?\\s*talk to me\\b').exec(low);
+    const m=hey||talk; if(m&&(!best||m.index<best.at))best={at:m.index,i:a.i,key:a.key,k:'partner'};
+  }));
+  return best;
+};
+window.hear=function(text,fromSpeech){
+  const q=String(text||'').trim();if(!q)return{k:'none'};
+  if(/^hey\s+genius\b/i.test(q))return{k:'genius-ignore'};
+  if(window.MT&&MT.doc&&/\b(close( it| (the )?(doc|document|file))?|dismiss( the)?( doc|document|file)?|put it away)\b/i.test(q)){window.dismissDoc();toast('DOCUMENT CLOSED','150,210,255');return{k:'closedoc'};}
+  if(/\bcapture( the)? decision\b|\bcapture it\b/i.test(q)){if(meetP()>.5){window.meetingDecision();toast('DECISION CAPTURED \u00b7 COPIED FOR YOU TO POST','46,214,110');}else toast('START A STAFF MEETING FIRST','255,200,120');return{k:'decision'};}
   const c=window.parseCmd(q);
+  if(fromSpeech){
+    // Hang up, end meeting, and end phrases: no wake word
+    if(c&&(c.k==='hangup'||c.k==='endmeeting')){
+      // fall through to debounce + run
+    }else{
+      const w=window.speechWake(q);
+      if(!w)return{k:'nowake'};
+      if(w.k==='meeting'){/* use wake */}
+      else if(w.k==='partner'){c.k='partner';c.i=w.i;c.key=w.key;}
+    }
+  }
   const ok=c&&(c.k==='partner'||c.k==='meeting'||c.k==='endmeeting'||c.k==='hangup'||/^(help|\?|refresh|reload|update|mute|unmute)$/i.test(q));
   if(fromSpeech&&!ok)return c||{k:'none'};
-  return window.runCommand(q);};
+  // Ignore a name that is already on stage (no re-drop, no re-greet)
+  if(c&&c.k==='partner'&&window.CALLOVR&&window.CALLOVR.end===null&&window.CALLOVR.i===c.i)return{k:'already',i:c.i};
+  // Debounce identical commands for ~4s
+  const key=(c&&c.k==='partner')?('partner:'+c.i):(c&&c.k)||q.toLowerCase();
+  const now=nowS();
+  window.SPEECH=window.SPEECH||{};
+  if(window.SPEECH.lastKey===key&&(now-(window.SPEECH.lastAt||0))<4)return{k:'debounce',key};
+  window.SPEECH.lastKey=key;window.SPEECH.lastAt=now;
+  if(fromSpeech&&c&&c.k==='partner'){
+    // Use the wake-resolved seat, not a later bare-name parse from a longer phrase
+    const p=BOARD_CONFIG.partners[c.i];
+    if(meetP()>.5){window.speakAs(c.i,'Here, Joe. What do you need?',0);toast(p.name+' HAS THE FLOOR',p.color.join(','));return c;}
+    window.callPartner(c.i);toast(p.name+' \u2192 CENTER \u00b7 HANG UP, THROW IT BACK UP, OR ESC',p.color.join(','));return c;
+  }
+  return window.runCommand(q);
+};
 (function(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  window.SPEECH={ok:!!SR,err:null,listening:false,armed:false};
-  const cmd=document.getElementById('cmd');
+  window.SPEECH=Object.assign(window.SPEECH||{},{ok:!!SR,err:null,listening:false,armed:false,muteUntil:0,greetCount:0});
   const badge=document.createElement('div');badge.id='micbadge';
   badge.style.cssText='position:absolute;left:860px;top:690px;height:22px;padding:0 8px;line-height:22px;font:700 9px "IBM Plex Mono",monospace;letter-spacing:1px;color:rgba(150,180,255,.7);pointer-events:auto;cursor:pointer;z-index:6';
   badge.textContent='MIC OFF';
   const uiEl=document.getElementById('ui');if(uiEl)uiEl.appendChild(badge);else document.body.appendChild(badge);
-  function setBadge(mode){ // on | off | need
+  function setBadge(mode){
     badge.dataset.mode=mode;
     if(mode==='on'){badge.textContent='LISTENING';badge.style.color='#2ee59d';badge.style.border='1px solid rgba(46,229,157,.6)';}
+    else if(mode==='muted'){badge.textContent='MIC PAUSED';badge.style.color='rgba(255,200,120,.9)';badge.style.border='1px solid rgba(255,200,120,.5)';}
     else if(mode==='need'){badge.textContent='CLICK TO ENABLE MIC';badge.style.color='rgb(255,200,120)';badge.style.border='1px solid rgba(255,200,120,.7)';}
     else{badge.textContent='MIC OFF';badge.style.color='rgba(150,180,255,.7)';badge.style.border='1px solid rgba(0,110,255,.4)';}
   }
   setBadge(SR?'need':'off');
   if(!SR){badge.textContent='NO MIC API';return;}
   const rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang='en-US';rec.maxAlternatives=4;
-  let hold=0,asked=false;
+  let asked=false,paused=false,resumeTimer=null;
   function speaking(){try{return !!(window.speechSynthesis&&speechSynthesis.speaking)}catch(e){return false}}
+  function muted(){return speaking()||nowS()<(window.SPEECH.muteUntil||0);}
   function take(ev){
-    if(speaking()||nowS()<hold)return;
+    if(muted())return;
     const seen=[];
     for(let i=ev.resultIndex;i<ev.results.length;i++){
       const r=ev.results[i];if(!r.isFinal)continue;
       for(let j=0;j<r.length;j++){const t=(r[j].transcript||'').trim();if(t&&!seen.includes(t))seen.push(t);}
     }
-    for(const t of seen){const res=window.hear(t,true);if(res&&res.k&&res.k!=='none'&&res.k!=='unknown'&&res.k!=='team'){hold=nowS()+1.2;return;}}
+    for(const t of seen){const res=window.hear(t,true);if(res&&res.k&&res.k!=='none'&&res.k!=='unknown'&&res.k!=='team'&&res.k!=='nowake'&&res.k!=='debounce'&&res.k!=='already')return;}
   }
   rec.onresult=take;
-  rec.onstart=()=>{window.SPEECH.listening=true;window.SPEECH.err=null;setBadge('on');};
-  rec.onend=()=>{window.SPEECH.listening=false;if(window.SPEECH.armed&&!document.hidden)setTimeout(go,250);else if(!window.SPEECH.listening)setBadge(window.SPEECH.armed?'need':'need');};
+  rec.onstart=()=>{paused=false;window.SPEECH.listening=true;window.SPEECH.err=null;setBadge(muted()?'muted':'on');};
+  rec.onend=()=>{window.SPEECH.listening=false;
+    if(paused){setBadge('muted');return;}
+    if(window.SPEECH.armed&&!document.hidden&&!muted())setTimeout(go,250);
+    else setBadge(window.SPEECH.armed?'need':'need');};
   rec.onerror=e=>{window.SPEECH.err=e.error||String(e);window.SPEECH.listening=false;
+    if(e.error==='aborted')return;
     if(e.error==='not-allowed'||e.error==='service-not-allowed'){window.SPEECH.armed=false;setBadge('need');try{toast('CLICK ALLOW SO THE BOARD CAN HEAR NAMES','255,200,120')}catch(err){}}};
-  function go(){try{rec.start();window.SPEECH.armed=true;}catch(e){}}
+  function go(){if(muted()||document.hidden)return;try{rec.start();window.SPEECH.armed=true;}catch(e){}}
+  window.SPEECH.pause=function(){paused=true;clearTimeout(resumeTimer);try{rec.abort()}catch(e){}setBadge('muted');};
+  window.SPEECH.resume=function(delay){clearTimeout(resumeTimer);resumeTimer=setTimeout(()=>{paused=false;if(window.SPEECH.armed&&!document.hidden)go();},Math.max(0,(delay||1.5)*1000));};
   async function arm(){
     if(document.hidden)return;
     if(!asked){asked=true;
@@ -948,11 +1040,87 @@ window.hear=function(text,fromSpeech){const q=String(text||'').trim();if(!q)retu
     go();
   }
   badge.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();arm();});
-  addEventListener('pointerdown',()=>{if(!window.SPEECH.listening)arm();},true);
-  addEventListener('keydown',()=>{if(!window.SPEECH.listening)arm();},true);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){try{rec.stop()}catch(e){}}else if(window.SPEECH.armed)go();});
+  addEventListener('pointerdown',()=>{if(!window.SPEECH.listening&&!muted())arm();},true);
+  addEventListener('keydown',()=>{if(!window.SPEECH.listening&&!muted())arm();},true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){try{rec.stop()}catch(e){}}else if(window.SPEECH.armed&&!muted())go();});
   window.SPEECH.rec=rec;window.SPEECH.start=arm;
   setTimeout(()=>{if(!window.SPEECH.listening)setBadge('need');arm();},600);
+})();
+
+
+// ===== Full-size document viewer (staff meeting): readable overlay, clear close, add-another still works
+(function(){
+  const st=document.createElement('style');
+  st.textContent='#docview{display:none;position:absolute;inset:0;z-index:20;pointer-events:auto}'+
+    '#docview.on{display:block}'+
+    '#docview .dv-back{position:absolute;inset:0;background:rgba(1,5,17,.78)}'+
+    '#docview .dv-frame{position:absolute;left:5%;top:6%;width:90%;height:85%;background:#06101f;border:1px solid rgba(0,110,255,.85);box-shadow:0 18px 80px rgba(0,0,0,.7);display:flex;flex-direction:column}'+
+    '#docview .dv-head{flex:0 0 44px;display:flex;align-items:center;gap:10px;padding:0 10px 0 16px;border-bottom:1px solid rgba(0,110,255,.45);background:rgba(0,30,80,.45)}'+
+    '#docview .dv-title{flex:1;font:600 13px "IBM Plex Mono",monospace;color:#e8f0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+    '#docview .dv-add,#docview .dv-x{pointer-events:auto;cursor:pointer;border:1px solid rgba(0,110,255,.8);background:rgba(0,70,222,.3);color:#dfe8ff;font:700 11px "IBM Plex Mono",monospace;letter-spacing:.5px;height:28px}'+
+    '#docview .dv-add{padding:0 10px}'+
+    '#docview .dv-x{width:36px;font-size:20px;line-height:26px;background:#c41028;border-color:#ff5a6a;color:#fff}'+
+    '#docview .dv-x:hover{background:#e31b33}'+
+    '#docview .dv-body{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;background:#02060f;position:relative}'+
+    '#docview img.dv-img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}'+
+    '#docview img.dv-img.zoom{max-width:none;max-height:none;width:auto;height:auto;cursor:zoom-out;align-self:flex-start}'+
+    '#docview iframe.dv-pdf{width:100%;height:100%;border:0;background:#111}'+
+    '#docview pre.dv-text{margin:0;padding:20px 24px;width:100%;height:100%;box-sizing:border-box;overflow:auto;white-space:pre-wrap;word-break:break-word;font:13px/1.45 "IBM Plex Mono",monospace;color:#e8f0ff}'+
+    '#docview .dv-empty{color:rgba(150,180,255,.8);font:13px "IBM Plex Mono",monospace;padding:24px;text-align:center}';
+  document.head.appendChild(st);
+  const box=document.createElement('div');box.id='docview';
+  box.innerHTML='<div class="dv-back"></div><div class="dv-frame"><div class="dv-head"><div class="dv-title" id="dv-title"></div><button type="button" class="dv-add" id="dv-add">ADD ANOTHER</button><button type="button" class="dv-x" id="dv-x" aria-label="Close">\u00d7</button></div><div class="dv-body" id="dv-body"></div></div>';
+  const uiEl=document.getElementById('ui');if(uiEl)uiEl.appendChild(box);else document.body.appendChild(box);
+  const titleEl=box.querySelector('#dv-title'), bodyEl=box.querySelector('#dv-body');
+  let lastBlob=null;
+  function revoke(){if(lastBlob){try{URL.revokeObjectURL(lastBlob)}catch(e){}lastBlob=null;}}
+  function render(doc,by){
+    const d=doc||{};
+    const who=(by||d.owner||'').replace(/\s+/g,' ');
+    titleEl.textContent=[d.fileName||d.title||'Document',d.date,who,d.size].filter(Boolean).join('  \u00b7  ');
+    bodyEl.innerHTML='';
+    const kind=d.kind||(d.src&&(/^data:image|blob:/.test(d.src)||/\.(png|jpe?g|gif|webp)$/i.test(d.fileName||d.title||''))?'image':d.text?'text':d.src?'file':'empty');
+    if(kind==='image'&&d.src){
+      const im=document.createElement('img');im.className='dv-img';im.alt=d.title||'document';im.src=d.src;
+      im.addEventListener('click',()=>im.classList.toggle('zoom'));
+      bodyEl.appendChild(im);
+    }else if(kind==='pdf'&&d.src){
+      const fr=document.createElement('iframe');fr.className='dv-pdf';fr.title=d.title||'PDF';fr.src=d.src;
+      bodyEl.appendChild(fr);
+    }else if(d.text){
+      const pre=document.createElement('pre');pre.className='dv-text';pre.textContent=d.text;
+      bodyEl.appendChild(pre);
+    }else if(d.src){
+      const p=document.createElement('div');p.className='dv-empty';
+      p.innerHTML='This file type opens in a new tab. <a href="'+d.src+'" target="_blank" rel="noopener" style="color:#36c8ff">Open '+((d.fileName||d.title||'file'))+'</a>';
+      bodyEl.appendChild(p);
+    }else if(d.thumb&&d.thumb.toDataURL){
+      const im=document.createElement('img');im.className='dv-img';im.alt=d.title||'document';im.src=d.thumb.toDataURL('image/png');
+      im.addEventListener('click',()=>im.classList.toggle('zoom'));
+      bodyEl.appendChild(im);
+    }else{
+      const pre=document.createElement('pre');pre.className='dv-text';
+      pre.textContent=(d.title||'Document')+'\n\n'+((d.lines||[]).join('\n')||'No preview available.');
+      bodyEl.appendChild(pre);
+    }
+    box.classList.add('on');
+  }
+  function hide(){box.classList.remove('on');bodyEl.innerHTML='';}
+  window.showDocView=render;window.hideDocView=hide;
+  box.querySelector('#dv-x').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();window.dismissDoc();});
+  box.querySelector('.dv-back').addEventListener('click',e=>{e.preventDefault();window.dismissDoc();});
+  box.querySelector('#dv-add').addEventListener('click',e=>{
+    e.preventDefault();e.stopPropagation();
+    const fin=document.getElementById('fileIn');if(fin){UPL.dialog=true;fin.click();}
+  });
+  const _pres=window.presentDoc;window.presentDoc=function(by,doc){
+    const r=_pres(by,doc);const d=window.MT&&MT.doc;if(d){if(d.src&&String(d.src).indexOf('blob:')===0)lastBlob=d.src;render(d,by);}return r;
+  };
+  const _dis=window.dismissDoc;window.dismissDoc=function(){_dis();hide();revoke();};
+  addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    if(window.meetP&&window.meetP()>.05&&window.MT&&MT.doc){e.preventDefault();e.stopPropagation();window.dismissDoc();toast('DOCUMENT CLOSED','150,210,255');}
+  },true);
 })();
 
 window.frame=frame;
