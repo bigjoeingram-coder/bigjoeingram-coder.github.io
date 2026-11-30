@@ -106,6 +106,41 @@ body{background:radial-gradient(calc(1200*var(--u)) calc(500*var(--u)) at 20% -1
 #mascot.test .m-test{display:block}
 #foot{flex:none;font-family:'JetBrains Mono',monospace;font-size:calc(28*var(--u));color:var(--gray);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:calc(40*var(--u));line-height:calc(40*var(--u))}
 #setup{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:calc(20*var(--u));font-size:calc(40*var(--u));background:var(--bg);z-index:9}
+
+/* Socials tile (section social_metrics, Iris daily ~6:45 AM PT). Rotates over the three columns; ?socials=pin|off */
+#cols{position:relative}
+#social{position:absolute;inset:0;z-index:3;display:none;border-radius:calc(18*var(--u));border:1px solid rgba(255,43,214,.38);background:linear-gradient(180deg,rgba(255,43,214,.13),rgba(10,4,14,.96) 22%);flex-direction:column;overflow:hidden}
+body.vsoc #social{display:flex}
+body.vsoc #col-red,body.vsoc #col-work,body.vsoc #col-green{visibility:hidden}
+#social .hd{display:flex;align-items:flex-end;gap:calc(18*var(--u))}
+#social .kicker{color:var(--fuchsia)}
+#social .hd .right{margin-left:auto;text-align:right;font-size:calc(28*var(--u));color:var(--dim);font-weight:700;line-height:1.15}
+.stag{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:calc(28*var(--u));padding:0 calc(8*var(--u));border-radius:calc(8*var(--u));border:calc(2*var(--u)) solid var(--green);color:var(--green);margin-left:calc(10*var(--u))}
+.stag.stale{border-color:var(--amber);color:var(--amber)}
+.sbody{flex:1;min-height:0;display:grid;grid-template-columns:1.7fr 1fr;gap:calc(14*var(--u));padding:calc(4*var(--u)) calc(14*var(--u)) calc(8*var(--u))}
+.stbl{display:flex;flex-direction:column;min-height:0}
+.srow{display:grid;grid-template-columns:1.45fr repeat(5,1fr);column-gap:calc(14*var(--u));align-items:center;border-top:1px solid rgba(255,255,255,.08);padding:calc(3*var(--u)) calc(10*var(--u));flex:1 1 0;max-height:calc(74*var(--u));cursor:pointer}
+.srow.h{flex:none;border-top:0;cursor:default;font-size:calc(28*var(--u));font-weight:800;color:var(--dim);letter-spacing:calc(1*var(--u));text-transform:uppercase}
+.srow.h div{text-align:right}.srow.h div:first-child{text-align:left}
+.srow.tot{background:rgba(255,255,255,.05);border-radius:calc(10*var(--u));border-top:0}
+.srow.tot .pn{color:var(--fuchsia)}
+.srow.sel{background:rgba(255,43,214,.12);box-shadow:inset calc(5*var(--u)) 0 0 var(--fuchsia)}
+.srow .pn{font-size:calc(30*var(--u));font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .pn small{font-size:calc(28*var(--u));color:var(--dim);font-weight:700;margin-left:calc(6*var(--u))}
+.sv{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:calc(36*var(--u));text-align:right;white-space:nowrap;line-height:1.25}
+.sv.green{color:var(--green)}.sv.red{color:var(--red)}.sv.gray{color:var(--dim)}.sv.new{color:var(--chrome)}.sv.miss{color:var(--gray)}
+.sv i{font-style:normal;font-size:.72em;margin-left:calc(3*var(--u))}
+.snote{font-size:calc(28*var(--u));color:var(--dim);font-weight:650;padding:calc(6*var(--u)) calc(8*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdrill{border-left:1px solid rgba(255,43,214,.3);padding-left:calc(14*var(--u));display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.sdrill .dt{font-size:calc(28*var(--u));font-weight:800;letter-spacing:calc(2*var(--u));color:var(--fuchsia);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdrill .dl{display:grid;grid-template-columns:repeat(5,1fr);column-gap:calc(12*var(--u));padding-right:calc(6*var(--u));font-size:calc(28*var(--u));font-weight:800;color:var(--dim);text-align:right;padding:calc(4*var(--u)) 0 0}
+.sacc{border-top:1px solid rgba(255,255,255,.08);padding:calc(6*var(--u)) 0;flex:none}
+.sacc .an{font-size:calc(28*var(--u));font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sacc .av{display:grid;grid-template-columns:repeat(5,1fr);column-gap:calc(12*var(--u));padding-right:calc(6*var(--u))}
+.sacc .av .sv{font-size:calc(28*var(--u))}
+.sacc.ptot .an{color:var(--fuchsia)}
+.sacc .dd{display:grid;grid-template-columns:repeat(5,1fr);column-gap:calc(12*var(--u));padding-right:calc(6*var(--u));font-family:'JetBrains Mono',monospace;font-weight:700;font-size:calc(28*var(--u));text-align:right;color:var(--dim)}
+.sacc .dd .green{color:var(--green)}.sacc .dd .red{color:var(--red)}
 </style></head>
 <body>
 <div class="grid-bg"></div>
@@ -122,6 +157,7 @@ body{background:radial-gradient(calc(1200*var(--u)) calc(500*var(--u)) at 20% -1
       <div class="col red" id="col-red"></div>
       <div class="col work" id="col-work"></div>
       <div class="col green" id="col-green"></div>
+      <div id="social" data-state="nofeed"></div>
     </div>
     <div id="team">
       <div class="kicker">TEAM</div>
@@ -305,10 +341,84 @@ function render(f){
   $('v-agents').textContent=D.agents.data?D.working:'–';
   $('v-sites').textContent=D.sitesTotal?D.sitesUp+'/'+D.sitesTotal:'–';
   $('v-feed').textContent=D.freshN+'/'+D.fresh.length;
-  if(D.staleList.length) showBanner('stale','STALE DATA · '+D.staleList.join(' · ').replace(/_/g,' ').toUpperCase()); else showBanner('','');
+  const socS=renderSocial(f); const stl=D.staleList.slice(); if(socS&&socS.state==='stale') stl.push('social_metrics');
+  if(stl.length) showBanner('stale','STALE DATA · '+stl.join(' · ').replace(/_/g,' ').toUpperCase()); else showBanner('','');
   $('foot').textContent='Updated '+CC.time(f.generated_at,{hour:'numeric',minute:'2-digit',second:'2-digit'})+' PT · refresh 10s · Relay row '+(D.relay.data&&D.relay.data.tail_row||'–')+' · ? = no recorded date or % · day 0 = today';
   document.body.dataset.ready='1';
 }
+
+
+/* ---------- Socials tile: snapshots.social_metrics (schema social_metrics.v1) ---------- */
+const SOC_LIMIT_H=26, SOC_M=['impressions_views','reactions','comments','shares','followers'];
+const SOC_LAB={impressions_views:'Views',reactions:'Reactions',comments:'Comments',shares:'Shares',followers:'Followers'};
+const SOC_SHORT={impressions_views:'VIEWS',reactions:'REACT',comments:'CMNT',shares:'SHARE',followers:'FOLLOW'};
+const SQ=new URLSearchParams(location.search), SOC_MODE=(SQ.get('socials')||'').toLowerCase();
+let SOC_I=0, SOC_PIN=null, SOC_PIN_UNTIL=0, SOC_VIS=[];
+function socNum(v){if(v===''||v==null||isNaN(+v))return null;return +v;}
+function socFmt(n){const a=Math.abs(n);if(a<10000)return Math.round(n).toLocaleString('en-US');if(a<1e6)return (n/1e3).toFixed(1).replace(/\.0$/,'')+'K';return (n/1e6).toFixed(2).replace(/\.?0+$/,'')+'M';}
+function socCls(m){const c=String(m&&m.color||'MISSING').toLowerCase();return c==='green'||c==='red'||c==='gray'?c:c==='new'?'new':'miss';}
+function socCell(m){const v=socNum(m&&m.value),c=socCls(m);
+  if(v==null) return '<div class="sv miss" title="'+E(m&&m.note||'no data')+'">—</div>';
+  const ar=c==='green'?'▲':c==='red'?'▼':c==='gray'?'=':c==='new'?'·':'';
+  const t=m.prev!==''&&m.prev!=null?('prev '+m.prev+', delta '+m.delta+(m.delta_pct!==''?' ('+m.delta_pct+'%)':'')):(m.note||'');
+  return '<div class="sv '+c+'" title="'+E(t)+'">'+E(socFmt(v))+(ar?'<i>'+ar+'</i>':'')+'</div>';}
+function socDelta(m){const d=socNum(m&&m.delta),c=socCls(m);if(d==null)return '<span>'+(c==='new'?'NEW':'')+'</span>';
+  return '<span class="'+c+'">'+(d>0?'+':d<0?'−':'±')+E(socFmt(Math.abs(d)))+'</span>';}
+function socEmpty(mets){/* hide-when-empty: every metric missing, or every reported value is 0 */
+  const vals=SOC_M.map(k=>socNum(mets&&mets[k]&&mets[k].value)).filter(v=>v!=null);return !vals.length||vals.every(v=>v===0);}
+function renderSocial(f){
+  const el=$('social'), sn=CC.snap(f,'social_metrics',SOC_LIMIT_H), d=sn.data;
+  el.dataset.state=sn.state;
+  if(!d||!d.total||!Array.isArray(d.platforms)){SOC_VIS=[];el.innerHTML='<div class="hd"><div><div class="kicker">Socials</div></div></div><div class="nofeedbox">NO FEED · waiting for Iris\'s daily social_metrics push</div>';return sn;}
+  const plats=d.platforms.filter(p=>!socEmpty(p.total)), hid=d.platforms.filter(p=>socEmpty(p.total));
+  SOC_VIS=plats.map(p=>p.platform);
+  const tv=d.total.impressions_views||{}, tvp=socNum(tv.delta_pct);
+  const w=d.window||{}, md=x=>x?new Date(x+'T12:00:00-08:00').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:CC.TZ}):'?';
+  const head=`<div class="hd"><div><div class="kicker">Socials · last 7 days<span class="stag ${sn.state==='stale'?'stale':''}">${sn.state==='stale'?'STALE':'LIVE'}</span></div>
+    <div class="count">${socNum(tv.value)!=null?E(socFmt(socNum(tv.value))):'–'}<small>views${tvp!=null?' · <span style="color:var(--'+(socCls(tv)==='green'?'green':socCls(tv)==='red'?'red':'dim')+')">'+(tvp>0?'+':'')+tvp+'%</span> vs prior 7d':''}</small></div></div>
+    <div class="right">${E(md(w.from))} – ${E(md(w.to))} · by publish date<br>Updated ${E(CC.time(sn.updated_at||d.generated_at,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} PT</div></div>`;
+  const hdr='<div class="srow h"><div>Platform</div>'+SOC_M.map(k=>'<div>'+SOC_LAB[k]+'</div>').join('')+'</div>';
+  const tot='<div class="srow tot"><div class="pn">All platforms</div>'+SOC_M.map(k=>socCell(d.total[k])).join('')+'</div>';
+  if(SOC_PIN&&Date.now()>SOC_PIN_UNTIL) SOC_PIN=null;
+  const cur=SOC_PIN&&SOC_VIS.includes(SOC_PIN)?SOC_PIN:(SOC_VIS.length?SOC_VIS[SOC_I%SOC_VIS.length]:null);
+  const prow=plats.map(p=>{const real=(p.accounts||[]).filter(a=>!/not connected/i.test(a.account));
+    return `<div class="srow ${p.platform===cur?'sel':''}" data-plat="${E(p.platform)}"><div class="pn" title="${E(p.platform)}">${E(p.platform==="Google Business"?"Google Biz":p.platform)}<small>${real.length}</small></div>${SOC_M.map(k=>socCell(p.total[k])).join('')}</div>`;}).join('');
+  const notes=[];
+  if(hid.length) notes.push('Hidden, no data: '+hid.map(p=>p.platform+((p.accounts||[]).some(a=>/not connected/i.test(a.account))?' (not connected)':'')).join(', '));
+  notes.push('▲ up · ▼ down · = flat vs prior · — not reported');
+  let drill='<div class="sdrill"><div class="empty">No platform data</div></div>';
+  const P=plats.find(p=>p.platform===cur);
+  if(P){
+    const accs=(P.accounts||[]).filter(a=>!socEmpty(a.metrics)||socNum(a.metrics&&a.metrics.followers&&a.metrics.followers.value)!=null);
+    const acc=a=>`<div class="sacc"><div class="an">${E(a.account)}</div><div class="av">${SOC_M.map(k=>socCell(a.metrics&&a.metrics[k])).join('')}</div></div>`;
+    drill=`<div class="sdrill" id="soc-drill"><div class="dt">${E(P.platform)} · ${accs.length} account${accs.length===1?'':'s'}${SOC_PIN?' · pinned':''}</div>
+      <div class="dl">${SOC_M.map(k=>'<div>'+SOC_SHORT[k]+'</div>').join('')}</div>
+      <div class="sacc ptot"><div class="an">Change vs prior 7d</div><div class="dd">${SOC_M.map(k=>socDelta(P.total[k])).join('')}</div></div>
+      ${accs.map(acc).join('')}</div>`;
+  }
+  el.innerHTML=head+`<div class="sbody"><div class="stbl" id="soc-tbl">${hdr}${tot}${prow}<div class="snote">${E(notes.join(' · '))}</div></div>${drill}</div>`;
+  el.querySelectorAll('.srow[data-plat]').forEach(r=>r.addEventListener('click',()=>{SOC_PIN=r.dataset.plat;SOC_PIN_UNTIL=Date.now()+5*60e3;socShow(true);if(LAST)renderSocial(LAST);}));
+  /* drop account rows that do not fit (TV has no scroll) */
+  const dr=$('soc-drill'); if(dr){const k=[...dr.querySelectorAll('.sacc:not(.ptot)')];let h=0;for(let i=k.length-1;i>=1&&dr.scrollHeight>dr.clientHeight;i--){k[i].style.display='none';h++;}
+    if(h){const m=document.createElement('div');m.className='more';m.textContent='+'+h+' more';dr.appendChild(m);}}
+  return sn;
+}
+function socShow(on){document.body.classList.toggle('vsoc',!!on);if(!on&&LAST){try{render(LAST)}catch(e){}}}
+/* rotation: board 60s, socials 20s (drill-down steps to the next platform every 7s). Skipped when the section is missing. */
+(function(){
+  if(SOC_MODE==='off') return;
+  if(SOC_MODE==='pin'){document.body.classList.add('vsoc');}
+  const BOARD_S=+(SQ.get('soc_board')||60), SOC_S=+(SQ.get('soc_show')||20);
+  let t=0;
+  setInterval(()=>{t++;
+    const has=SOC_VIS.length>0, on=document.body.classList.contains('vsoc');
+    if(on&&t%7===0&&!SOC_PIN&&has){SOC_I=(SOC_I+1)%SOC_VIS.length;if(LAST)renderSocial(LAST);}
+    if(SOC_MODE==='pin') return;
+    const cyc=t%(BOARD_S+SOC_S), want=has&&cyc>=BOARD_S;
+    if(want!==on) socShow(want);
+  },1000);
+  const dp=SQ.get('soc_drill'); if(dp){SOC_PIN=dp;SOC_PIN_UNTIL=Date.now()+864e5;}
+})();
 
 async function pull(){
   try{const f=await CC.load();LAST=f;LASTOK=Date.now();FAILS=0;$('setup').style.display='none';render(f);}
