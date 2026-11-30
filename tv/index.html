@@ -107,11 +107,22 @@ body{background:radial-gradient(calc(1200*var(--u)) calc(500*var(--u)) at 20% -1
 #foot{flex:none;font-family:'JetBrains Mono',monospace;font-size:calc(28*var(--u));color:var(--gray);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:calc(40*var(--u));line-height:calc(40*var(--u))}
 #setup{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:calc(20*var(--u));font-size:calc(40*var(--u));background:var(--bg);z-index:9}
 
-/* Socials tile (section social_metrics, Iris daily ~6:45 AM PT). Rotates over the three columns; ?socials=pin|off */
-#cols{position:relative}
-#social{position:absolute;inset:0;z-index:3;display:none;border-radius:calc(18*var(--u));border:1px solid rgba(255,43,214,.38);background:linear-gradient(180deg,rgba(255,43,214,.13),rgba(10,4,14,.96) 22%);flex-direction:column;overflow:hidden}
-body.vsoc #social{display:flex}
-body.vsoc #col-red,body.vsoc #col-work,body.vsoc #col-green{visibility:hidden}
+/* Reach box (section social_metrics, Iris daily ~6:45 AM PT): small box under the columns; click opens the detail overlay (desktop only) */
+#left{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(12*var(--u));min-height:0}
+#reach{flex:none;border-radius:calc(18*var(--u));border:1px solid rgba(255,43,214,.32);background:rgba(14,5,16,.9);padding:calc(4*var(--u)) calc(14*var(--u));cursor:pointer}
+#reach table{width:100%;border-collapse:collapse;table-layout:fixed}
+#reach th,#reach td{font-size:calc(28*var(--u));line-height:1.12;padding:0 calc(6*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+#reach th{font-weight:800;color:var(--chrome)}
+#reach th.k{color:var(--fuchsia);letter-spacing:calc(3*var(--u));text-align:left;width:calc(170*var(--u))}
+#reach td.l{text-align:left;color:var(--dim);font-weight:800;text-transform:uppercase;letter-spacing:calc(1*var(--u))}
+#reach .sv{font-size:calc(28*var(--u));line-height:1.12}
+#reach .tot{color:var(--fuchsia)}
+#reach .rnote{font-size:calc(28*var(--u));color:var(--dim);font-weight:700}
+#socov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:calc(40*var(--u))}
+body.socopen #socov{display:flex}
+#socov .box{width:min(100%,calc(1700*var(--u)));height:min(100%,calc(900*var(--u)))}
+.sclose{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:calc(28*var(--u));padding:calc(2*var(--u)) calc(14*var(--u));border-radius:calc(8*var(--u));border:calc(2*var(--u)) solid var(--chrome);color:var(--chrome);background:rgba(255,255,255,.06);cursor:pointer;margin-left:calc(16*var(--u))}
+#social{position:relative;width:100%;height:100%;display:flex;border-radius:calc(18*var(--u));border:1px solid rgba(255,43,214,.38);background:linear-gradient(180deg,rgba(255,43,214,.13),rgba(10,4,14,.96) 22%);flex-direction:column;overflow:hidden}
 #social .hd{display:flex;align-items:flex-end;gap:calc(18*var(--u))}
 #social .kicker{color:var(--fuchsia)}
 #social .hd .right{margin-left:auto;text-align:right;font-size:calc(28*var(--u));color:var(--dim);font-weight:700;line-height:1.15}
@@ -153,11 +164,13 @@ body.vsoc #col-red,body.vsoc #col-work,body.vsoc #col-green{visibility:hidden}
     <div id="banner"></div>
   </div>
   <div id="stage">
+    <div id="left">
     <div id="cols">
       <div class="col red" id="col-red"></div>
       <div class="col work" id="col-work"></div>
       <div class="col green" id="col-green"></div>
-      <div id="social" data-state="nofeed"></div>
+    </div>
+    <div id="reach" title="Click for social detail" data-state="nofeed"></div>
     </div>
     <div id="team">
       <div class="kicker">TEAM</div>
@@ -169,6 +182,7 @@ body.vsoc #col-red,body.vsoc #col-work,body.vsoc #col-green{visibility:hidden}
   <div id="codes"><b>LO</b>Louis · <b>DO</b>Donna · <b>NI</b>Nigel · <b>BE</b>Benjamin · <b>IR</b>Iris · <b>RA</b>Rachel · <b>EL</b>Elena · <b>KA</b>Katrina · <b>CX</b>Codex · <b>CY</b>Cody · <b>GE</b>Gene</div>
     <div id="foot"></div>
 </div>
+<div id="socov"><div class="box"><div id="social" data-state="nofeed"></div></div></div>
 <!-- test hooks: counts stay in the DOM even though the old KPI strip is gone -->
 <div style="position:absolute;left:-9999px;top:auto" aria-hidden="true">
   <span id="v-needs"></span><span id="v-blocked"></span><span id="v-agents"></span><span id="v-sites"></span><span id="v-feed"></span>
@@ -229,6 +243,7 @@ function fillVisible(el, htmlItems){
 }
 
 function render(f){
+  const socS=renderReach(f); /* first, so the columns pack rows against their final height */
   const D=CC.derive(f), A=D.action.data||{}, I=f.ideas||{}, C=f.content||{}, Sa=f.sales||{}, Ph=f.phone||{};
   // Needs Joe + live queues (IdeaQ / content cards) that only Joe can clear
   let needs=(A.needs_joe||[]).slice();
@@ -341,7 +356,7 @@ function render(f){
   $('v-agents').textContent=D.agents.data?D.working:'–';
   $('v-sites').textContent=D.sitesTotal?D.sitesUp+'/'+D.sitesTotal:'–';
   $('v-feed').textContent=D.freshN+'/'+D.fresh.length;
-  const socS=renderSocial(f); const stl=D.staleList.slice(); if(socS&&socS.state==='stale') stl.push('social_metrics');
+  if(document.body.classList.contains('socopen')) renderSocial(f); const stl=D.staleList.slice(); if(socS&&socS.state==='stale') stl.push('social_metrics');
   if(stl.length) showBanner('stale','STALE DATA · '+stl.join(' · ').replace(/_/g,' ').toUpperCase()); else showBanner('','');
   $('foot').textContent='Updated '+CC.time(f.generated_at,{hour:'numeric',minute:'2-digit',second:'2-digit'})+' PT · refresh 10s · Relay row '+(D.relay.data&&D.relay.data.tail_row||'–')+' · ? = no recorded date or % · day 0 = today';
   document.body.dataset.ready='1';
@@ -374,9 +389,9 @@ function renderSocial(f){
   SOC_VIS=plats.map(p=>p.platform);
   const tv=d.total.impressions_views||{}, tvp=socNum(tv.delta_pct);
   const w=d.window||{}, md=x=>x?new Date(x+'T12:00:00-08:00').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:CC.TZ}):'?';
-  const head=`<div class="hd"><div><div class="kicker">Socials · last 7 days<span class="stag ${sn.state==='stale'?'stale':''}">${sn.state==='stale'?'STALE':'LIVE'}</span></div>
+  const head=`<div class="hd"><div><div class="kicker">Reach · last 7 days<span class="stag ${sn.state==='stale'?'stale':''}">${sn.state==='stale'?'STALE':'LIVE'}</span></div>
     <div class="count">${socNum(tv.value)!=null?E(socFmt(socNum(tv.value))):'–'}<small>views${tvp!=null?' · <span style="color:var(--'+(socCls(tv)==='green'?'green':socCls(tv)==='red'?'red':'dim')+')">'+(tvp>0?'+':'')+tvp+'%</span> vs prior 7d':''}</small></div></div>
-    <div class="right">${E(md(w.from))} – ${E(md(w.to))} · by publish date<br>Updated ${E(CC.time(sn.updated_at||d.generated_at,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} PT</div></div>`;
+    <div class="right" style="display:flex;align-items:center"><div>${E(md(w.from))} – ${E(md(w.to))} · by publish date<br>Updated ${E(CC.time(sn.updated_at||d.generated_at,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} PT</div><span class="sclose">✕ CLOSE</span></div></div>`;
   const hdr='<div class="srow h"><div>Platform</div>'+SOC_M.map(k=>'<div>'+SOC_LAB[k]+'</div>').join('')+'</div>';
   const tot='<div class="srow tot"><div class="pn">All platforms</div>'+SOC_M.map(k=>socCell(d.total[k])).join('')+'</div>';
   if(SOC_PIN&&Date.now()>SOC_PIN_UNTIL) SOC_PIN=null;
@@ -391,34 +406,39 @@ function renderSocial(f){
   if(P){
     const accs=(P.accounts||[]).filter(a=>!socEmpty(a.metrics)||socNum(a.metrics&&a.metrics.followers&&a.metrics.followers.value)!=null);
     const acc=a=>`<div class="sacc"><div class="an">${E(a.account)}</div><div class="av">${SOC_M.map(k=>socCell(a.metrics&&a.metrics[k])).join('')}</div></div>`;
-    drill=`<div class="sdrill" id="soc-drill"><div class="dt">${E(P.platform)} · ${accs.length} account${accs.length===1?'':'s'}${SOC_PIN?' · pinned':''}</div>
+    drill=`<div class="sdrill" id="soc-drill"><div class="dt">${E(P.platform)} · ${accs.length} account${accs.length===1?'':'s'}</div>
       <div class="dl">${SOC_M.map(k=>'<div>'+SOC_SHORT[k]+'</div>').join('')}</div>
       <div class="sacc ptot"><div class="an">Change vs prior 7d</div><div class="dd">${SOC_M.map(k=>socDelta(P.total[k])).join('')}</div></div>
       ${accs.map(acc).join('')}</div>`;
   }
   el.innerHTML=head+`<div class="sbody"><div class="stbl" id="soc-tbl">${hdr}${tot}${prow}<div class="snote">${E(notes.join(' · '))}</div></div>${drill}</div>`;
-  el.querySelectorAll('.srow[data-plat]').forEach(r=>r.addEventListener('click',()=>{SOC_PIN=r.dataset.plat;SOC_PIN_UNTIL=Date.now()+5*60e3;socShow(true);if(LAST)renderSocial(LAST);}));
+  el.querySelectorAll('.srow[data-plat]').forEach(r=>r.addEventListener('click',()=>{SOC_PIN=r.dataset.plat;SOC_PIN_UNTIL=Infinity;SOC_OPENED=Date.now();if(LAST)renderSocial(LAST);}));
   /* drop account rows that do not fit (TV has no scroll) */
   const dr=$('soc-drill'); if(dr){const k=[...dr.querySelectorAll('.sacc:not(.ptot)')];let h=0;for(let i=k.length-1;i>=1&&dr.scrollHeight>dr.clientHeight;i--){k[i].style.display='none';h++;}
     if(h){const m=document.createElement('div');m.className='more';m.textContent='+'+h+' more';dr.appendChild(m);}}
   return sn;
 }
-function socShow(on){document.body.classList.toggle('vsoc',!!on);if(!on&&LAST){try{render(LAST)}catch(e){}}}
-/* rotation: board 60s, socials 20s (drill-down steps to the next platform every 7s). Skipped when the section is missing. */
-(function(){
-  if(SOC_MODE==='off') return;
-  if(SOC_MODE==='pin'){document.body.classList.add('vsoc');}
-  const BOARD_S=+(SQ.get('soc_board')||60), SOC_S=+(SQ.get('soc_show')||20);
-  let t=0;
-  setInterval(()=>{t++;
-    const has=SOC_VIS.length>0, on=document.body.classList.contains('vsoc');
-    if(on&&t%7===0&&!SOC_PIN&&has){SOC_I=(SOC_I+1)%SOC_VIS.length;if(LAST)renderSocial(LAST);}
-    if(SOC_MODE==='pin') return;
-    const cyc=t%(BOARD_S+SOC_S), want=has&&cyc>=BOARD_S;
-    if(want!==on) socShow(want);
-  },1000);
-  const dp=SQ.get('soc_drill'); if(dp){SOC_PIN=dp;SOC_PIN_UNTIL=Date.now()+864e5;}
-})();
+const REACH_M=['impressions_views','comments','shares'], REACH_ORDER=['Instagram','Facebook','LinkedIn','X','YouTube','TikTok','Google Business'];
+function reachEmpty(m){const v=REACH_M.map(k=>socNum(m&&m[k]&&m[k].value)).filter(v=>v!=null);return !v.length||v.every(v=>v===0);}
+function renderReach(f){
+  const el=$('reach'), sn=CC.snap(f,'social_metrics',SOC_LIMIT_H), d=sn.data; el.dataset.state=sn.state;
+  if(!d||!d.total||!Array.isArray(d.platforms)){el.innerHTML='<table><tr><th class="k">REACH</th><td class="rnote" style="text-align:left">NO FEED · waiting for Iris\'s daily push</td></tr></table>';return sn;}
+  const rk=p=>{const i=REACH_ORDER.indexOf(p.platform);return i<0?99:i;};
+  const plats=d.platforms.filter(p=>!reachEmpty(p.total)).sort((a,b)=>rk(a)-rk(b));
+  const nm=p=>p==='Google Business'?'Google Biz':p;
+  const lab={impressions_views:'Views',comments:'Comments',shares:'Shares'};
+  el.innerHTML=`<table><tr><th class="k">REACH${sn.state==='stale'?' <span class="stag stale">STALE</span>':''}</th><th class="tot">All 7d</th>${plats.map(p=>`<th>${E(nm(p.platform))}</th>`).join('')}</tr>
+    ${REACH_M.map(k=>`<tr><td class="l">${lab[k]}</td><td>${socCell(d.total[k])}</td>${plats.map(p=>`<td>${socCell(p.total[k])}</td>`).join('')}</tr>`).join('')}</table>`;
+  return sn;
+}
+function socOpen(on){document.body.classList.toggle('socopen',!!on);if(on&&LAST){SOC_OPENED=Date.now();renderSocial(LAST);}}
+let SOC_OPENED=0;
+$('reach').addEventListener('click',()=>socOpen(true));
+$('socov').addEventListener('click',e=>{if(e.target.id==='socov'||e.target.closest('.sclose'))socOpen(false);});
+addEventListener('keydown',e=>{if(e.key==='Escape')socOpen(false);});
+/* safety: an overlay opened by accident closes itself after 5 min, so the wall TV always returns to the board */
+setInterval(()=>{if(document.body.classList.contains('socopen')&&Date.now()-SOC_OPENED>5*60e3)socOpen(false);},10e3);
+if(SOC_MODE==='open'){const dp=SQ.get('soc_drill');if(dp){SOC_PIN=dp;SOC_PIN_UNTIL=Infinity;}setTimeout(()=>socOpen(true),0);}
 
 async function pull(){
   try{const f=await CC.load();LAST=f;LASTOK=Date.now();FAILS=0;$('setup').style.display='none';render(f);}
