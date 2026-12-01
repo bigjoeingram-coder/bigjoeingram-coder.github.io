@@ -151,8 +151,8 @@ const ov=window.CALLOVR;if(ov){const r=window.TABS-ov.t0;if(ov.end===null){act=o
 
 }
 window.LASTK=[null,null,null];
-const CLIPS={"louis": ["glance", "typing", "wall_reach", "writing"], "nigel": ["glance", "typing", "wall_reach", "writing"], "donna": ["glance", "typing", "wall_reach", "writing"]};
-const VID={};window.VID=VID;window.vready=Promise.all(Object.entries(CLIPS).flatMap(([n,l])=>l.map(a=>new Promise(res=>{const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.src=M('clip_'+n+'_'+a);v.addEventListener('loadeddata',()=>res(),{once:true});v.addEventListener('error',()=>res(),{once:true});VID[n+'_'+a]=v;if(location.search.includes('manual')===false)v.play().catch(()=>{})}))));
+const CLIPS={"louis": ["dance", "glance", "typing", "wall_reach", "writing"], "nigel": ["dance", "glance", "typing", "wall_reach", "writing"], "donna": ["dance", "glance", "typing", "wall_reach", "writing"]};
+const VID={};window.VID=VID;window.vready=Promise.all(Object.entries(CLIPS).flatMap(([n,l])=>l.map(a=>new Promise(res=>{const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.src=M('clip_'+n+'_'+a)||('media/clips/'+n+'_'+a+'.mp4');v.addEventListener('loadeddata',()=>res(),{once:true});v.addEventListener('error',()=>res(),{once:true});VID[n+'_'+a]=v;if(a!=='dance'&&location.search.includes('manual')===false)v.play().catch(()=>{})}))));
 const SEG=3.6,SEQ={};for(const n in CLIPS)SEQ[n]=CLIPS[n].filter(a=>['typing','glance','writing'].includes(a));
 function pick(i,T){const p=P[i],n=p.img;if(!CLIPS[n].length)return null;const c=PH(i,T);
  if(T>=MEET.t0&&T<MEET.t1)return{k:n+'_wall_reach',time:Math.min(5,T-MEET.t0),sign:1};
@@ -165,7 +165,7 @@ function pick(i,T){const p=P[i],n=p.img;if(!CLIPS[n].length)return null;const c=
  if(window.LIVE){const o=offSeg(i,window.TABS);if(o){const lt=window.TABS-o.t0;if(o.a==='task_sign')return{k:n+'_wall_reach',time:Math.min(5,lt),sign:1};return{k:n+'_'+o.a,time:lt}}}
  if(!SEQ[n].length)return null;
  const seq=SEQ[n],seg=SEG+i*0.85,off=i*6.9+1.3,s=Math.floor((T+off)/seg),a=seq[((s%seq.length)+seq.length)%seq.length];return{k:n+'_'+a,time:(T+off)-s*seg}}
-window.syncVideos=async function(T){const jobs=[];for(let i=0;i<3;i++){const pk=pick(i,T);if(!pk)continue;const v=VID[pk.k];if(!v||!v.duration)continue;const t=pk.time%v.duration;jobs.push(new Promise(r=>{if(Math.abs(v.currentTime-t)<.01)return r();v.addEventListener('seeked',()=>r(),{once:true});v.currentTime=t;setTimeout(r,800)}))}await Promise.all(jobs)};
+window.syncVideos=async function(T){const jobs=[];for(let i=0;i<3;i++){const pk=pick(i,T);if(!pk||String(pk.k).endsWith('_dance'))continue;const v=VID[pk.k];if(!v||!v.duration)continue;const t=pk.time%v.duration;jobs.push(new Promise(r=>{if(Math.abs(v.currentTime-t)<.01)return r();v.addEventListener('seeked',()=>r(),{once:true});v.currentTime=t;setTimeout(r,800)}))}await Promise.all(jobs)};
 
 window.CUR={act:-1,ph:0};const RAVE={t0:33.6,t1:38.4};
 const DND={t0:21.2,t1:27.2},MEET={t0:27.4,t1:33.4};
@@ -283,7 +283,15 @@ function drawTile(cx,cy,w,h,i,t,v,active0,e,active){
  const g=ctx.createLinearGradient(0,iy,0,iy+ih);g.addColorStop(0,'#f4f7fc');g.addColorStop(1,'#dbe3f1');ctx.fillStyle=g;ctx.fillRect(ix,iy,iw,ih);
  const st=STATE(i,t);const pk=pick(i,t);const vv=pk&&VID[pk.k];
  if(st.p>.05&&!(pk&&pk.sign)){drawEmptyOffice(ix,iy,iw,ih,col,t);}
- else if(window.PARTY&&window.PARTY.on){try{if(vv&&!vv.paused)vv.pause()}catch(e){}drawEmptyOffice(ix,iy,iw,ih,col,t);const cut=CUT[p.img],mv=window.danceMove(i,window.PARTY.t||0,ih),fw=iw*0.72,fh=fw,ready=cut&&cut.complete&&cut.naturalWidth;ctx.save();ctx.translate(ix+iw/2+mv.dx,iy+ih*0.96+mv.dy);ctx.rotate(mv.rot);ctx.scale(mv.sx,mv.sy);if(ready)ctx.drawImage(cut,-fw/2,-fh,fw,fh);else if(vv&&vv.readyState>=2){const vw=vv.videoWidth||240,vh=Math.min(vw,vw*ih/iw);ctx.drawImage(vv,0,0,vw,vh,-fw/2,-ih*0.82,fw,ih*0.82);}else{const im=IMG[p.img];if(im&&im.complete)ctx.drawImage(im,-fw/2,-fh,fw,fh);}ctx.restore();}
+ else if(window.PARTY&&window.PARTY.on){const dance=VID[p.img+'_dance'];try{if(vv&&vv!==dance&&!vv.paused)vv.pause()}catch(e){}
+  // Still tile chrome and inner frame — the person dances, the box does not bounce.
+  if(dance&&dance.readyState>=2){
+   ctx.fillStyle='#e6e8ee';ctx.fillRect(ix,iy,iw,ih);
+   const vw=dance.videoWidth||360,vh=dance.videoHeight||360,portrait=vh>vw*1.2,zoom=portrait?1.55:1.18,s=Math.min(iw/vw,ih/vh)*zoom,dw=vw*s,dh=vh*s;
+   // Head-biased contain. Portrait clips (Louis) get a little more zoom so he isn't a tiny full-body figure in the cube.
+   ctx.drawImage(dance,ix+(iw-dw)/2,iy+Math.max(-dh*0.04,(ih-dh)*0.04),dw,dh);}
+  else{drawEmptyOffice(ix,iy,iw,ih,col,t);const cut=CUT[p.img];if(cut&&cut.complete&&cut.naturalWidth){const fw=iw*0.72;ctx.drawImage(cut,ix+(iw-fw)/2,iy+ih-fw-2,fw,fw);}else{const im=IMG[p.img];if(im&&im.complete){const fw=iw*0.72;ctx.drawImage(im,ix+(iw-fw)/2,iy+ih-fw-2,fw,fw);}}}
+ }
  else if(vv&&vv.readyState>=2){if(window.ensureWallReach)window.ensureWallReach(i);const vw=vv.videoWidth||240,vh=Math.min(vw,vw*ih/iw);ctx.drawImage(vv,0,0,vw,vh,ix,iy,iw,ih);}
  else{const im=IMG[p.img];const rv0=(t>=RAVE.t0&&t<RAVE.t1),pt=t-(RAVE.t0||0);const bob=Math.sin(t*1.7+i)*h*.006+(active?v*h*.012*Math.sin(t*18):0)+(rv0?-Math.abs(Math.sin(pt*Math.PI*2.2+i))*h*.12:0);const pw=iw*1.02,phh=pw*(im.height/im.width);ctx.drawImage(im,cx-pw/2,iy+ih-phh*.82+bob,pw,phh);
   // typing hands hint: keys strip
@@ -1388,8 +1396,13 @@ window.hear=function(text,fromSpeech){
 })();
 
 
-// ===== DANCE PARTY (EDM/funk Web Audio ~126 BPM + CSS lights + Genius DJ). Free synth only, no assets, no extra libs.
+// ===== DANCE PARTY (EDM/funk Web Audio ~126 BPM + CSS lights + Genius DJ).
 // Trigger: spoken/typed "time for a dance party" or typed "dance party". Stop: "stop the party" / "party's over" / Esc.
+//
+// MUSIC SWAP (one constant): leave PARTY_MUSIC.src empty to keep the current 126 BPM synth mix.
+// When Joe sends a new track, drop the file at web/cc/media/party-track.mp3 (or .m4a / .ogg)
+// and set window.PARTY_MUSIC.src = 'media/party-track.mp3'. Do not edit startBeat() to change the song.
+window.PARTY_MUSIC={src:'', volume:0.95, loop:true};
 (function(){
   const DUR=25, BPM=126, BEAT=60/BPM; // ~0.476s; 4-on-the-floor at 2.1/sec. Flashes once per beat (2.1/sec), under 3/sec.
   const reduce=()=>!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1423,6 +1436,14 @@ window.hear=function(text,fromSpeech){
 
   function noiseBuf(ac,len){const n=Math.max(1,Math.floor(ac.sampleRate*len)),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b;}
   function startBeat(){
+    // File track wins when PARTY_MUSIC.src is set; otherwise the built-in synth (unchanged).
+    try{if(PARTY._file){PARTY._file.pause();PARTY._file.src='';PARTY._file=null;}}catch(e){}
+    const track=window.PARTY_MUSIC||{};
+    if(track.src){
+      const a=new Audio(track.src);a.loop=track.loop!==false;
+      a.volume=Math.max(0,Math.min(1, track.volume==null?0.95:Number(track.volume)));
+      PARTY._file=a;a.play().catch(()=>{});return;
+    }
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     const ac=new AC();PARTY.ac=ac;if(ac.state==='suspended')ac.resume().catch(()=>{});
     // Loudness: drive a bus into a compressor, then a limiter, then a high makeup/output gain.
@@ -1542,7 +1563,7 @@ window.hear=function(text,fromSpeech){
       if(i===buildEnd)scratch(t);
     }
   }
-  function stopBeat(){const ac=PARTY.ac;PARTY.ac=null;if(!ac)return;try{const g=ac.createGain();ac.close()}catch(e){}}
+  function stopBeat(){try{if(PARTY._file){PARTY._file.pause();PARTY._file.src='';PARTY._file=null;}}catch(e){}const ac=PARTY.ac;PARTY.ac=null;if(!ac)return;try{const g=ac.createGain();ac.close()}catch(e){}}
 
   function loadDjSrc(cb){
     if(window.GENIUS_DJ){cb(window.GENIUS_DJ);return;}
@@ -1585,12 +1606,27 @@ window.hear=function(text,fromSpeech){
 
   function tick(){if(!PARTY.on)return;PARTY.t=(performance.now()/1000)-PARTY.t0wall;if(PARTY.t>=DUR){window.partyOff();return;}PARTY.raf=requestAnimationFrame(tick);}
 
+  function isDanceClip(v){if(!v||!window.VID)return false;return ['louis_dance','donna_dance','nigel_dance'].some(k=>window.VID[k]===v);}
+  window.startDanceClips=function(){
+    // Desync the three loops. Prefer a mid-clip seek; if the host cannot seek
+    // (no HTTP Range, as on some local servers), a staggered play still desyncs them.
+    // Only called from partyOn. drawTile must not play() these or the stagger is lost.
+    ['louis','donna','nigel'].forEach((n,i)=>{
+      const v=window.VID&&window.VID[n+'_dance'];if(!v)return;
+      try{v.loop=true;v.muted=true;v.pause();}catch(e){}
+      const go=()=>{try{v.loop=true;v.muted=true;const dur=isFinite(v.duration)&&v.duration>0.4?v.duration:0;if(dur){const want=((i*1.73)+0.35)%Math.max(0.5,dur-0.2);if(Math.abs((v.currentTime||0)-want)>0.05)v.currentTime=want;}v.play().catch(()=>{});}catch(e){}};
+      setTimeout(go, i*850);
+    });
+  };
+  window.stopDanceClips=function(){
+    ['louis','donna','nigel'].forEach(n=>{const v=window.VID&&window.VID[n+'_dance'];if(!v)return;try{v.pause();}catch(e){}});
+  };
   window.partyOn=function(){
     if(PARTY.on){PARTY.t0wall=performance.now()/1000;PARTY.t=0;return PARTY;}
     PARTY.on=true;PARTY.t=0;PARTY.t0wall=performance.now()/1000;
     fx.classList.add('on');fx.classList.toggle('calm',reduce());
     try{speechSynthesis.cancel()}catch(e){}
-    if(window.loadCuts)window.loadCuts();startBeat();djOn();
+    if(window.loadCuts)window.loadCuts();startBeat();djOn();window.startDanceClips();
     if(PARTY.raf)cancelAnimationFrame(PARTY.raf);PARTY.raf=requestAnimationFrame(tick);
     toast('DANCE PARTY \u00b7 GENIUS ON THE DECKS','255,45,212');
     return PARTY;
@@ -1600,8 +1636,8 @@ window.hear=function(text,fromSpeech){
     PARTY.on=false;PARTY.t=0;
     fx.classList.remove('on');
     if(PARTY.raf)cancelAnimationFrame(PARTY.raf);PARTY.raf=0;
-    stopBeat();djOff();
-    try{if(window.VID)Object.values(window.VID).forEach(v=>{if(v&&v.paused&&v.loop)v.play().catch(()=>{});});}catch(e){}
+    stopBeat();djOff();window.stopDanceClips();
+    try{if(window.VID)Object.values(window.VID).forEach(v=>{if(!v||!v.loop||isDanceClip(v))return;if(v.paused)v.play().catch(()=>{});});}catch(e){}
     toast('PARTY\u2019S OVER','150,180,255');
   };
 
@@ -1612,7 +1648,7 @@ window.hear=function(text,fromSpeech){
 })();
 
 window.frame=frame;
-if(!location.search.includes('manual')){const t0=performance.now();let lastF=0;(function L(ts){requestAnimationFrame(L);if(document.hidden||ts-lastF<40)return;lastF=ts;frame((performance.now()-t0)/1000)})();document.addEventListener('visibilitychange',()=>{for(const k in VID){if(document.hidden)VID[k].pause();else VID[k].play().catch(()=>{})}})}
+if(!location.search.includes('manual')){const t0=performance.now();let lastF=0;(function L(ts){requestAnimationFrame(L);if(document.hidden||ts-lastF<40)return;lastF=ts;frame((performance.now()-t0)/1000)})();document.addEventListener('visibilitychange',()=>{for(const k in VID){if(document.hidden)VID[k].pause();else if(!String(k).endsWith('_dance')||(window.PARTY&&window.PARTY.on))VID[k].play().catch(()=>{})}})}
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
