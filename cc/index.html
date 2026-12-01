@@ -1402,7 +1402,19 @@ window.hear=function(text,fromSpeech){
 // MUSIC SWAP (one constant): leave PARTY_MUSIC.src empty to keep the current 126 BPM synth mix.
 // When Joe sends a new track, drop the file at web/cc/media/party-track.mp3 (or .m4a / .ogg)
 // and set window.PARTY_MUSIC.src = 'media/party-track.mp3'. Do not edit startBeat() to change the song.
-window.PARTY_MUSIC={src:'', volume:0.95, loop:true};
+window.PARTY_MUSIC={
+  src:'',
+  volume:0.95,
+  loop:true,
+  // Copyrighted 20s clips are served only from Joe's PC (http://127.0.0.1:8766), never from the public repo.
+  // Each dance party plays the next track (1,2,3,repeat), remembered in localStorage. If localhost is unreachable, the built-in synth plays instead.
+  tracks:[
+    'http://127.0.0.1:8766/pick1_5m40_20s.mp3',
+    'http://127.0.0.1:8766/pick2_0m24_20s.mp3',
+    'http://127.0.0.1:8766/pick3_10m23_20s.mp3'
+  ],
+  storageKey:'ccPartyTrack'
+};
 (function(){
   const DUR=25, BPM=126, BEAT=60/BPM; // ~0.476s; 4-on-the-floor at 2.1/sec. Flashes once per beat (2.1/sec), under 3/sec.
   const reduce=()=>!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1436,14 +1448,35 @@ window.PARTY_MUSIC={src:'', volume:0.95, loop:true};
 
   function noiseBuf(ac,len){const n=Math.max(1,Math.floor(ac.sampleRate*len)),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b;}
   function startBeat(){
-    // File track wins when PARTY_MUSIC.src is set; otherwise the built-in synth (unchanged).
+    // Rotate through PARTY_MUSIC.tracks (localhost) or a single src; fall back to the built-in synth if the file cannot be reached.
     try{if(PARTY._file){PARTY._file.pause();PARTY._file.src='';PARTY._file=null;}}catch(e){}
     const track=window.PARTY_MUSIC||{};
-    if(track.src){
-      const a=new Audio(track.src);a.loop=track.loop!==false;
-      a.volume=Math.max(0,Math.min(1, track.volume==null?0.95:Number(track.volume)));
-      PARTY._file=a;a.play().catch(()=>{});return;
+    const list=Array.isArray(track.tracks)?track.tracks.filter(Boolean):[];
+    let chosen=null;
+    if(list.length){
+      const key=track.storageKey||'ccPartyTrack';
+      let i=0;try{i=parseInt(localStorage.getItem(key)||'0',10)||0;}catch(e){i=0;}
+      i=((i%list.length)+list.length)%list.length;
+      chosen={url:list[i],index:i,key:key};
     }
+    const fileUrl=(chosen&&chosen.url)||track.src||'';
+    if(fileUrl){
+      const a=new Audio();
+      a.preload='auto';a.loop=track.loop!==false;
+      a.volume=Math.max(0,Math.min(1, track.volume==null?0.95:Number(track.volume)));
+      let settled=false;
+      const fallback=()=>{if(settled)return;settled=true;try{a.pause();a.removeAttribute('src');a.load();}catch(e){}startSynth();};
+      const ok=()=>{if(settled)return;settled=true;PARTY._file=a;if(chosen){try{localStorage.setItem(chosen.key,String(chosen.index+1));}catch(e){}PARTY._trackIndex=chosen.index;PARTY._trackUrl=chosen.url;}a.play().catch(fallback);};
+      a.addEventListener('canplaythrough',ok,{once:true});
+      a.addEventListener('canplay',ok,{once:true});
+      a.addEventListener('error',fallback,{once:true});
+      setTimeout(()=>{if(!settled)fallback();},1800);
+      try{a.src=fileUrl;}catch(e){fallback();}
+      return;
+    }
+    startSynth();
+  }
+  function startSynth(){
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     const ac=new AC();PARTY.ac=ac;if(ac.state==='suspended')ac.resume().catch(()=>{});
     // Loudness: drive a bus into a compressor, then a limiter, then a high makeup/output gain.
