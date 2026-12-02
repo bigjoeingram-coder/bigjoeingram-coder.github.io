@@ -10,7 +10,7 @@ var CFG={
   screenRadius:30,
   // people: top-left of the (display-scaled) cut-out, width in plate px, key colour for the speaking glow
   people:{
-    donna:{x:112, y:398,w:266, col:[255,42,200], name:'DONNA', tag:[256,334], idle:{d:7.3,del:0}},
+    donna:{x:124, y:432,w:245, col:[255,42,200], name:'DONNA', tag:[248,370], idle:{d:7.3,del:0}},
     nigel:{x:312,y:440,w:176, col:[255,122,26], name:'NIGEL', tag:[438,368], idle:{d:9.1,del:-3}},
     louis:{x:1104,y:446,w:300, col:[0,110,255], name:'LOUIS', tag:[1262,380], idle:{d:11.3,del:-6}}
   },
