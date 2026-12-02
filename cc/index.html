@@ -5,6 +5,8 @@
 <script src="../common.js"></script>
 <script src="../assets/genius-poses.js"></script>
 <script src="media.js"></script>
+<script src="room_media.js"></script>
+<script src="room.js"></script>
 <script>
 const M=n=>(window.CC_MEDIA||{})[n]||'';
 const S=location.search.includes('lo')?1:2;const TAU=Math.PI*2,cv=document.getElementById('c'),ctx=cv.getContext('2d');cv.width=1280*S;cv.height=720*S;function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);for(const e of document.querySelectorAll('canvas')){e.style.width='1280px';e.style.height='720px';e.style.transformOrigin='0 0';e.style.transform='translate('+(innerWidth-1280*s)/2+'px,'+(innerHeight-720*s)/2+'px) scale('+s+')';}}addEventListener('resize',fit);setTimeout(fit,0);
@@ -558,6 +560,7 @@ function figure(n,cx,by,w,rot,bob){const im=CUT[n];if(!im||!im.complete)return;l
 function drawMeeting(Tabs,T){const mp=window.meetP();const st=mstate(Tabs);window.PARTNERS_FROZEN=st.frozen;drawMeetBtns(Tabs,mp,st);
  if(MEETDEMO&&Tabs>=24.5&&Tabs<26.2){tx("THAT'S ALL \u2014 GO SELL SOMETHING",640,452,15,'rgb(255,31,206)','center',700);}
  if(mp<=0)return;
+ if(window.ROOM2)return;
  ctx.save();ctx.globalAlpha=mp;ctx.beginPath();ctx.rect(425,205,430,490);ctx.clip();
  ctx.fillStyle='#050a18';ctx.fillRect(425,205,430,490);
  ctx.fillStyle='#0b1428';ctx.fillRect(425,205,430,215);ctx.strokeStyle='rgba(0,70,222,.25)';for(let x=425;x<855;x+=43){ctx.beginPath();ctx.moveTo(x,205);ctx.lineTo(x,420);ctx.stroke();}
@@ -1135,7 +1138,7 @@ window.runCommand=function(raw){const q=raw.trim(),ql=q.toLowerCase();if(!q)retu
  if(/^(capture( the)? decision|capture it)$/.test(ql)){if(meetP()>.5){window.meetingDecision();toast('DECISION CAPTURED \u00b7 COPIED FOR YOU TO POST','46,214,110');}else toast('START A STAFF MEETING FIRST','255,200,120');return{k:'decision'};}
  
  if(/^(hang\s*up|hangup|end(\s+the)?\s+call|throw(\s+it)?\s+back(\s+up)?)$/.test(ql)){if(meetP()>.5){endMeeting();toast('MEETING ENDED','255,200,120');return{k:'hangup'};}if(window.CALLOVR&&window.CALLOVR.end===null){window.releasePartner();toast('HUNG UP','255,64,64');return{k:'hangup'};}toast('NO CALL IN PROGRESS');return{k:'hangup'};}
- if(/^(help|\?)$/.test(ql)){showOut('<b>Commands</b><pre>Type Louis, Donna or Nigel, or click their office\nSay \u201cHey Nigel\u201d or \u201cNigel, talk to me\u201d (a bare spoken name is ignored)\nHang up                    end a 1:1 call\nStaff meeting / hey staff meeting   all three join the Boardroom\nDismiss doc / close it     close the open document (X)\nClick the doc                enlarge to read; click or Esc to shrink\nCapture decision           copy the decision (D)\nEnd meeting / let\u2019s go to work / go sell something\nDance party / time for a dance party   lights, beat, Genius DJs (Esc / stop the party)</pre><span class="m">Messages are drafted for you to copy and post. The Command Center never posts by itself.</span>');return{k:'help'};}
+ if(/^(help|\?)$/.test(ql)){showOut('<b>Commands</b><pre>Type Louis, Donna or Nigel, or click their office\nSay \u201cHey Nigel\u201d or \u201cNigel, talk to me\u201d (a bare spoken name is ignored)\nHang up                    end a 1:1 call\nStaff meeting / hey staff meeting   all three join the Boardroom\nDismiss doc / close it     close the open document (X)\nClick the doc                enlarge to read; click or Esc to shrink\nCapture decision           copy the decision (D)\nShow the board / hide the board   slide the wall panels off to the live TV board (B)\nEnd meeting / let\u2019s go to work / go sell something\nDance party / time for a dance party   lights, beat, Genius DJs (Esc / stop the party)</pre><span class="m">Messages are drafted for you to copy and post. The Command Center never posts by itself.</span>');return{k:'help'};}
  if(/^(refresh|reload|update)$/.test(ql)){pull(true);toast('PULLING THE FEED\u2026');return{k:'refresh'};}
  if(ql==='mute'||ql==='unmute'){MUTED=ql==='mute';try{localStorage.setItem('cc_mute',MUTED?'1':'0')}catch(e){}toast(MUTED?'PARTNER VOICE MUTED':'PARTNER VOICE ON');return{k:ql};}
  if(ql==='tv'){const k=CC.key();window.open('../tv/'+(k?'#k='+encodeURIComponent(k):''),'_blank');return{k:'tv'};}
@@ -1300,7 +1303,7 @@ window.hear=function(text,fromSpeech){
     '#docview .dv-back{position:absolute;inset:0;background:transparent;pointer-events:none}'+
     '#docview.full .dv-back{background:rgba(1,5,17,.78);pointer-events:auto}'+
     '#docview .dv-frame{position:absolute;pointer-events:auto;background:#06101f;border:1px solid rgba(0,110,255,.85);box-shadow:0 10px 40px rgba(0,0,0,.65);display:flex;flex-direction:column;cursor:zoom-in}'+
-    '#docview.table .dv-frame{left:552px;top:448px;width:176px;height:208px}'+
+    '#docview.table .dv-frame{left:566px;top:428px;width:148px;height:166px}'+
     '#docview.full .dv-frame{left:5%;top:6%;width:90%;height:85%;cursor:zoom-out;box-shadow:0 18px 80px rgba(0,0,0,.7)}'+
     '#docview .dv-head{flex:0 0 28px;display:flex;align-items:center;gap:6px;padding:0 6px 0 8px;border-bottom:1px solid rgba(0,110,255,.45);background:rgba(0,30,80,.45);cursor:default}'+
     '#docview.full .dv-head{flex-basis:44px;padding:0 10px 0 16px;gap:10px}'+
@@ -1758,4 +1761,34 @@ window.stage3d=function(s){
   dia.position.set(0,ty,-200);dia.scale.setScalar(150*(1+.1*s.v));dia.rotation.set(0,TT*.25+s.v*.35,0);}
  gl.render(sc,cam);}
 window.ready=true;
+</script><script id="ccroom-boot">
+(function(){
+ var ui=document.getElementById('ui');if(!ui||!window.CCRoom)return;
+ var R=CCRoom.mount(ui);window.ROOM2=R;
+ // drag ghost (the canvas one is hidden under the room)
+ var g=document.createElement('div');g.style.cssText='position:absolute;z-index:40;display:none;pointer-events:none;background:rgba(2,10,30,.95);border:2px solid rgb(255,31,206);color:#fff;font:600 9px "IBM Plex Mono",monospace;padding:7px 8px;width:134px;white-space:nowrap;overflow:hidden';ui.appendChild(g);
+ (function loop(){try{R.frame();
+   if(typeof DRAG!=='undefined'&&DRAG.on&&window.meetP()>.05){g.style.display='block';g.style.left=(DRAG.x-70)+'px';g.style.top=(DRAG.y-12)+'px';try{g.textContent=MDOCS[DRAG.id].title.slice(0,20)}catch(e){}}else g.style.display='none';
+ }catch(e){}requestAnimationFrame(loop);})();
+ var SHOW=/(?:^|\b)(?:show|bring up|pull up|put up|slide(?: out)?|reveal|open)\s+(?:me\s+)?(?:the\s+)?(?:live\s+)?(?:tv\s+|command center\s+)?board\b/i;
+ var HIDE=/(?:^|\b)(?:hide|put away|slide back|slide in|close|clear|remove)\s+(?:the\s+)?(?:live\s+)?(?:tv\s+|command center\s+)?board\b/i;
+ function board(on){
+  if(window.meetP()<.5){try{toast('START A STAFF MEETING FIRST','255,200,120')}catch(e){}return {k:'board'};}
+  R.setBoard(on);try{toast(on?'BOARD \u00b7 WALL PANELS SLIDE OFF':'BOARD HIDDEN \u00b7 WALL PANELS BACK','54,200,255')}catch(e){}
+  return {k:'board',on:on};}
+ var _rc=window.runCommand;window.runCommand=function(raw){var q=String(raw||'').trim();
+   if(HIDE.test(q)&&!/^close (it|the (doc|document|file))/i.test(q))return board(false);
+   if(SHOW.test(q)&&/board/i.test(q))return board(true);
+   return _rc.apply(this,arguments);};
+ var _hear=window.hear;window.hear=function(text,fromSpeech){var q=String(text||'').trim();
+   if(window.meetP()>.5||!fromSpeech){
+     if(HIDE.test(q))return board(false);
+     if(SHOW.test(q)&&/board/i.test(q)&&!/staff meeting|hey\s/i.test(q))return board(true);}
+   return _hear.apply(this,arguments);};
+ addEventListener('keydown',function(e){
+   if((e.key==='b'||e.key==='B')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&window.meetP()>.5){
+     var t=e.target;if(t&&t.id==='cmd'&&t.value)return;if(t&&t.tagName==='INPUT'&&t.id!=='cmd')return;
+     e.preventDefault();board(!R.open);}
+ });
+})();
 </script></body></html>
