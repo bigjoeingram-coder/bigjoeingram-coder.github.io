@@ -1087,18 +1087,21 @@ const SPKS=window.SPKS={i:-1,t1:0,bt:0,tts:false};let MUTED=false;try{MUTED=loca
 const nowS=()=>performance.now()/1000;
 window.VAMP=function(T){if(SPKS.tts){const k=Math.exp(-(nowS()-SPKS.bt)*5);return Math.min(1,.2+.65*k+.15*noise(T*9));}return voice(T);};
 window.SPEAKNOW=function(i,ph){return i===SPKS.i&&nowS()<SPKS.t1&&(ph===undefined||ph>=DOWN);};
-window.speakAs=function(i,text,delay,opts){opts=opts||{};const t0=nowS()+(delay||0);SPKS.i=i;SPKS.tts=false;SPKS.t1=t0+2.6;
- if(MUTED||!('speechSynthesis' in window))return;try{if(!opts.queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
+window.speakAs=function(i,text,delay,opts){opts=opts||{};const t0=nowS()+(delay||0);const Q=!!opts.queue;
+ const claim=()=>{SPKS.i=i;SPKS.tts=false;SPKS.t1=nowS()+2.6;};const busy=()=>{try{return !!speechSynthesis.speaking}catch(e){return false}};
+ const g=Q?(SPKS.gen||0):(SPKS.gen=(SPKS.gen||0)+1);const live=()=>(SPKS.gen||0)===g;
+ if(!Q){SPKS.i=i;SPKS.tts=false;SPKS.t1=t0+2.6;}
+ if(MUTED||!('speechSynthesis' in window)){if(Q)setTimeout(()=>{if(live())claim();},(delay||0)*1000);return;}try{if(!Q)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
   const key=(BOARD_CONFIG.partners[i]&&BOARD_CONFIG.partners[i].key)||'';
   const vs=window.pickPartnerVoice?window.pickPartnerVoice(key):{};
   if(vs.voice)u.voice=vs.voice;u.rate=vs.rate||1;u.pitch=vs.pitch||1;
   let st0=0;
   const muteMic=on=>{if(!window.SPEECH)return;window.SPEECH.muteUntil=nowS()+(on?30:1.5);if(on&&window.SPEECH.pause)window.SPEECH.pause();if(!on&&window.SPEECH.resume)window.SPEECH.resume(1.5);};
-  u.onstart=()=>{st0=nowS();SPKS.tts=true;SPKS.bt=nowS();SPKS.t1=nowS()+8;muteMic(true);};
-  u.onboundary=()=>{SPKS.bt=nowS();};
-  u.onend=()=>{const real=st0&&nowS()-st0>.5;SPKS.tts=false;SPKS.t1=real?nowS()+.15:Math.max(SPKS.t1>nowS()+7?0:SPKS.t1,(st0||nowS())+2.6);muteMic(false);};
-  u.onerror=()=>{SPKS.tts=false;SPKS.t1=Math.max(nowS()+.2,(st0||nowS())+2.6);muteMic(false);};
-  setTimeout(()=>{if(opts.queue||SPKS.i===i)speechSynthesis.speak(u);},(delay||0)*1000);}catch(e){}};
+  u.onstart=()=>{st0=nowS();SPKS.i=i;SPKS.tts=true;SPKS.bt=nowS();SPKS.t1=nowS()+8;muteMic(true);};
+  u.onboundary=()=>{if(SPKS.i===i)SPKS.bt=nowS();};
+  u.onend=()=>{if(SPKS.i!==i){muteMic(false);return;}const real=st0&&nowS()-st0>.5;SPKS.tts=false;SPKS.t1=real?nowS()+.15:Math.max(SPKS.t1>nowS()+7?0:SPKS.t1,(st0||nowS())+2.6);muteMic(false);};
+  u.onerror=()=>{if(SPKS.i!==i){muteMic(false);return;}SPKS.tts=false;SPKS.t1=Math.max(nowS()+.2,(st0||nowS())+2.6);muteMic(false);};
+  setTimeout(()=>{if(Q){if(!live())return;if(!busy())claim();speechSynthesis.speak(u);}else if(SPKS.i===i)speechSynthesis.speak(u);},(delay||0)*1000);}catch(e){}};
 window.greetPartner=function(i,kind,delay,opts){const p=BOARD_CONFIG.partners[i];if(!p)return;const line=window.pickPartnerLine(p.key,kind||'hello');window.speakAs(i,line,delay,opts);return line;};
 const _call=window.callPartner;window.callPartner=function(i){const on=window.CALLOVR&&window.CALLOVR.end===null&&window.CALLOVR.i===i;if(on)return{k:'already'};_call(i);window.SPEECH&&(window.SPEECH.greetCount=(window.SPEECH.greetCount||0)+1);window.greetPartner(i,'hello',DOWN);return{k:'called',i};};
 const _rel=window.releasePartner;window.releasePartner=function(){const o=window.CALLOVR;const i=o&&o.end===null?o.i:-1;_rel();if(i>=0)window.greetPartner(i,'goodbye',0);};
