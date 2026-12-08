@@ -619,7 +619,7 @@ if(!MEETDEMO&&!DEMO){const cv2=document.getElementById('c');
   if(meetP()>.5)for(const id in MDOCS){const a=SM[id];if(a&&inR(a,x,y)){DRAG.on=true;DRAG.id=id;DRAG.x=x;DRAG.y=y;return;}}});
  addEventListener('mousemove',e=>{if(DRAG.on){const[x,y]=pt(e);DRAG.x=x;DRAG.y=y;}});
  addEventListener('mouseup',e=>{if(DRAG.on){const[x,y]=pt(e);if(inTable(x,y))presentDoc('JOE',DRAG.id);DRAG.on=false;}});
- addEventListener('keydown',e=>{const k=e.key;if(e.target&&e.target.id==='cmd'){const empty=!e.target.value;if((k==='m'||k==='M')&&empty&&meetP()<.5){e.preventDefault();startMeeting();return;}if(empty&&meetP()>.5){if(k==='d'||k==='D'){e.preventDefault();meetingDecision();return;}if(k==='x'||k==='X'){e.preventDefault();dismissDoc();return;}if(k==='Escape'){e.preventDefault();if(MT.doc){dismissDoc();toast('DOCUMENT CLOSED','150,210,255');}else if(!EXPID)endMeeting();return;}}if(k==='Escape'&&meetP()>.5&&!EXPID){if(MT.doc)dismissDoc();else endMeeting();}return;}if(k==='m'||k==='M'){if(meetP()<.5)startMeeting();}else if(k==='x'||k==='X')dismissDoc();else if((k==='d'||k==='D')&&meetP()>.5)meetingDecision();else if(k==='Escape'&&!EXPID&&meetP()>.5)endMeeting();});}
+ addEventListener('keydown',e=>{const k=e.key;if(e.target&&e.target.id==='cmd'){const empty=!e.target.value;if((k==='m'||k==='M')&&empty&&meetP()<.5){e.preventDefault();startMeeting();return;}if(empty&&meetP()>.5){if(e.altKey&&(e.code==='KeyD'||k==='d'||k==='D')){e.preventDefault();meetingDecision();return;}if(e.altKey&&(e.code==='KeyX'||k==='x'||k==='X')){e.preventDefault();dismissDoc();return;}if(k==='Escape'){e.preventDefault();if(MT.doc){dismissDoc();toast('DOCUMENT CLOSED','150,210,255');}else if(!EXPID)endMeeting();return;}}if(k==='Escape'&&meetP()>.5&&!EXPID){if(MT.doc)dismissDoc();else endMeeting();}return;}if(k==='m'||k==='M'){if(meetP()<.5)startMeeting();}else if(e.altKey&&(e.code==='KeyX'||k==='x'||k==='X'))dismissDoc();else if(e.altKey&&(e.code==='KeyD'||k==='d'||k==='D')&&meetP()>.5)meetingDecision();else if(k==='Escape'&&!EXPID&&meetP()>.5)endMeeting();});}
 
 window.PDBG={get id(){return EXPID},PROG,SM};
 window.panelsDraw=function(Tabs,act){
@@ -1794,4 +1794,5 @@ window.ready=true;
      e.preventDefault();board(!R.open);}
  });
 })();
-</script></body></html>
+</script><script src="live_partners.js"></script>
+</body></html>
