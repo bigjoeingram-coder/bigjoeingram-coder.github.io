@@ -91,6 +91,8 @@ body{background:radial-gradient(calc(1200*var(--u)) calc(500*var(--u)) at 20% -1
 #genius-bar .g-txt{font-size:calc(28*var(--u));color:var(--chrome);overflow:hidden;text-overflow:ellipsis}
 #genius-bar .g-sep{color:var(--gray);font-size:calc(28*var(--u));flex:none}
 #genius-bar .g-empty{font-size:calc(28*var(--u));color:var(--dim);font-weight:700}
+/* Joe, Hey Genius 6:10 PM PT Dec 10 (Relay 2677): the Hey Genius line comes off the TV board; it lives only on the Command Center (/cc). Delete this rule to bring it back. */
+#genius-bar{display:none!important}
 #mascot{position:relative;flex:none;height:calc(250*var(--u));margin-top:calc(4*var(--u));border-radius:calc(12*var(--u));overflow:hidden;border:1px solid rgba(46,229,157,.25);background:#000}
 #mascot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:0;transition:opacity .9s ease}
 #mascot img.on{opacity:1}
