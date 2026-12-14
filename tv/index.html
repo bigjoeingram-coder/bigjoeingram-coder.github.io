@@ -73,7 +73,9 @@ body{background:radial-gradient(calc(1200*var(--u)) calc(500*var(--u)) at 20% -1
 #team .kicker{font-size:calc(28*var(--u));font-weight:800;letter-spacing:calc(2*var(--u));color:var(--dim);padding:calc(2*var(--u)) calc(6*var(--u)) calc(8*var(--u))}
 #roster{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,1fr);gap:calc(4*var(--u));min-height:0}
 .ag{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(3*var(--u));border-radius:calc(10*var(--u));border:1px solid rgba(255,255,255,.08);background:rgba(8,16,32,.8);padding:calc(2*var(--u)) calc(4*var(--u));min-height:0}
-.ag .nm{font-size:calc(28*var(--u));font-weight:800;color:#fff;line-height:1;white-space:nowrap;overflow:hidden;max-width:100%}
+.ag .nm{font-size:calc(28*var(--u));font-weight:800;color:#fff;line-height:1.05;white-space:normal;text-align:center;overflow:hidden;max-width:100%}
+.ag .nm .n{display:block}
+.ag .nm .p{display:block;font-size:calc(21*var(--u));font-weight:700;white-space:nowrap}
 .ag i{width:calc(18*var(--u));height:calc(18*var(--u));border-radius:50%;background:var(--c);box-shadow:0 0 calc(10*var(--u)) var(--c);flex:none}
 .ag.quiet i{box-shadow:none;opacity:.85}
 .ag.quiet .nm{color:var(--dim)}
@@ -331,8 +333,8 @@ function render(f){
 
   /* team strip: two wide, dot under the name, last seen under the dot. green=3h, yellow=36h, red=older */
   const roster=D.agents.data?D.roster:[];
-  $('roster').innerHTML=D.agents.data?roster.map(r=>`<div class="ag ${r.state}" style="--c:${ST[r.state]}" title="${E((r.doing||'')+(r.src?' · '+r.src:'')+ltbTip(f,r.name))}">
-    <div class="nm">${E(r.name)} (${E(ltbTxt(f,r.name))})</div><div class="sig"><i></i><div class="ago">${E(shortAgo(r.last_at))}</div></div></div>`).join('')
+  $('roster').innerHTML=D.agents.data?roster.map(r=>`<div class="ag ${r.state}" style="--c:${ST[r.state]}" title="${E((r.doing||'')+(r.src?' · '+r.src:'')+ltbTip(f,r.name)+fuTip(f,r.name))}">
+    <div class="nm"><span class="n">${E(r.name)}</span> <span class="p">(FU ${E(fuTxt(f,r.name))} · LTB ${E(ltbTxt(f,r.name))})</span></div><div class="sig"><i></i><div class="ago">${E(shortAgo(r.last_at))}</div></div></div>`).join('')
     :'<div class="ag quiet" style="--c:var(--gray);grid-column:1/-1"><div class="nm">NO FEED</div><i></i></div>';
 
   /* Hey Genius live strip */
@@ -369,7 +371,7 @@ function render(f){
   $('v-agents').textContent=D.agents.data?D.working:'–';
   $('v-sites').textContent=D.sitesTotal?D.sitesUp+'/'+D.sitesTotal:'–';
   $('v-feed').textContent=D.freshN+'/'+D.fresh.length;
-  if(document.body.classList.contains('socopen')) renderSocial(f); const stl=D.staleList.slice(); if(socS&&socS.state==='stale') stl.push('social_metrics'); if(soldS&&soldS.state==='stale') stl.push('products_sold'); {const ls=CC.snap(f,'ltb',LTB_LIMIT_H); if(ls.state==='stale') stl.push('ltb');}
+  if(document.body.classList.contains('socopen')) renderSocial(f); const stl=D.staleList.slice(); if(socS&&socS.state==='stale') stl.push('social_metrics'); if(soldS&&soldS.state==='stale') stl.push('products_sold'); {const ls=CC.snap(f,'ltb',LTB_LIMIT_H); if(ls.state==='stale') stl.push('ltb'); const fs=CC.snap(f,'fu',FU_LIMIT_H); if(fs.state==='stale') stl.push('fu');}
   if(stl.length) showBanner('stale','STALE DATA · '+stl.join(' · ').replace(/_/g,' ').toUpperCase()); else showBanner('','');
   $('foot').textContent='Updated '+CC.time(f.generated_at,{hour:'numeric',minute:'2-digit',second:'2-digit'})+' PT · refresh 10s · Relay row '+(D.relay.data&&D.relay.data.tail_row||'–')+' · ? = no recorded date or % · day 0 = today';
   document.body.dataset.ready='1';
@@ -438,6 +440,12 @@ function ltbSeat(f,name){const sn=CC.snap(f,'ltb',LTB_LIMIT_H);if(!sn.data||sn.s
   const k=String(name||'').trim().toLowerCase();for(const n in sn.data.seats){if(n.trim().toLowerCase()===k)return sn.data.seats[n];}return null;}
 function ltbTxt(f,name){const s=ltbSeat(f,name);return s&&s.pct!=null&&!isNaN(+s.pct)?Math.round(+s.pct)+'%':'–';}
 function ltbTip(f,name){const s=ltbSeat(f,name);return s?' · look-to-book 7d: '+s.books+' booked / '+s.looks+' looks'+(s.pct==null?' (needs 5+ looks)':''):' · look-to-book: no data';}
+/* "Joe, I fucked up" tally in the Team strip: "Louis (FU 3 · LTB 82%)". Section 'fu' is pushed by refresh/push_fu.py (30-day count of messages that
+   START with "Joe, I fucked up", per speaker; Joe 10:54 AM PT Dec 13). A seat with none shows FU 0. "FU –" = seat not in the tally or no fresh feed. */
+const FU_LIMIT_H=6;
+function fuTxt(f,name){const sn=CC.snap(f,'fu',FU_LIMIT_H);if(!sn.data||sn.state!=='live'||!sn.data.seats)return '–';
+  const k=String(name||'').trim().toLowerCase();for(const n in sn.data.seats){if(n.trim().toLowerCase()===k){const v=+sn.data.seats[n];return isNaN(v)?'–':String(Math.round(v));}}return '–';}
+function fuTip(f,name){const t=fuTxt(f,name);return t==='–'?' · Joe, I fucked up (30 days): no data':' · Joe, I fucked up (30 days): '+t;}
 const SOLD_LIMIT_H=26;
 function renderSold(f){
   const el=$('sold'), sn=CC.snap(f,'products_sold',SOLD_LIMIT_H), d=sn.data; el.dataset.state=sn.state;
