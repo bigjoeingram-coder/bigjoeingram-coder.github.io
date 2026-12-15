@@ -66,21 +66,26 @@ body{background:radial-gradient(calc(1200*var(--u)) calc(500*var(--u)) at 20% -1
 .seatc{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:calc(28*var(--u));line-height:1;padding:0 calc(7*var(--u));border-radius:calc(8*var(--u));border:calc(2*var(--u)) solid var(--azure);color:var(--azure);background:rgba(54,200,255,.12);white-space:nowrap;letter-spacing:calc(0.5*var(--u));flex:none}
 .seatc.none{border-color:var(--dim);color:var(--dim);background:transparent;opacity:.8}
 .ag .sig{display:flex;align-items:center;gap:calc(6*var(--u));justify-content:center}
-.ag .ago{font-size:calc(18*var(--u));font-weight:650;color:var(--dim);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ag .ago{font-size:calc(21*var(--u));font-weight:700;color:#c3cede;line-height:1.08;white-space:nowrap;text-align:left;min-width:0}
+.ag .ago.stack span:last-child{font-size:calc(19*var(--u))}
+.ag .ago span{display:inline}
+.ag .ago.stack span{display:block}
+.ag .ago .sep{display:inline}
+.ag .ago.stack .sep{display:none}
 .ag .nm{flex:none}
 .ag .sig{max-width:100%;min-width:0}
 .col.red .hd{padding-bottom:calc(2*var(--u))}
 
 #team{width:calc(432*var(--u));flex:none;display:flex;flex-direction:column;border-radius:calc(18*var(--u));border:1px solid rgba(47,140,255,.28);background:rgba(5,10,20,.9);padding:calc(10*var(--u)) calc(10*var(--u)) calc(8*var(--u));min-height:0}
 #team .kicker{font-size:calc(28*var(--u));font-weight:800;letter-spacing:calc(2*var(--u));color:var(--dim);padding:calc(2*var(--u)) calc(6*var(--u)) calc(8*var(--u))}
-#roster{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(7,1fr);gap:calc(4*var(--u));min-height:0}
-.ag{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(3*var(--u));border-radius:calc(10*var(--u));border:1px solid rgba(255,255,255,.08);background:rgba(8,16,32,.8);padding:calc(2*var(--u)) calc(4*var(--u));min-height:0}
-.ag .nm{font-size:calc(28*var(--u));font-weight:800;color:#fff;line-height:1.05;white-space:normal;text-align:center;overflow:hidden;max-width:100%}
+#roster{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(7,minmax(0,1fr));gap:calc(5*var(--u));min-height:0}
+.ag{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(5*var(--u));overflow:hidden;border-radius:calc(10*var(--u));border:1px solid rgba(255,255,255,.08);background:rgba(8,16,32,.8);padding:calc(2*var(--u)) calc(4*var(--u));min-height:0}
+.ag .nm{font-size:calc(29*var(--u));font-weight:800;color:#fff;line-height:1.05;white-space:normal;text-align:center;max-width:100%}
 .ag .nm .n{display:block}
-.ag .nm .p{display:block;font-size:calc(21*var(--u));font-weight:700;white-space:nowrap}
-.ag i{width:calc(18*var(--u));height:calc(18*var(--u));border-radius:50%;background:var(--c);box-shadow:0 0 calc(10*var(--u)) var(--c);flex:none}
+.ag .nm .p{display:block;font-size:calc(23*var(--u));font-weight:700;white-space:nowrap;line-height:1.1;margin-top:calc(3*var(--u));color:#e8eef6}
+.ag i{width:calc(20*var(--u));height:calc(20*var(--u));border-radius:50%;background:var(--c);box-shadow:0 0 calc(10*var(--u)) var(--c);flex:none}
 .ag.quiet i{box-shadow:none;opacity:.85}
-.ag.quiet .nm{color:var(--dim)}
+.ag.quiet .nm .n{color:var(--dim)}
 #genius-bar{flex:none;height:calc(52*var(--u));display:flex;align-items:center;gap:calc(14*var(--u));padding:0 calc(16*var(--u));border-radius:calc(14*var(--u));border:1px solid rgba(54,200,255,.32);background:rgba(5,12,24,.94);overflow:hidden}
 #genius-bar .g-brand{font-family:Orbitron,sans-serif;font-weight:900;font-size:calc(28*var(--u));letter-spacing:calc(1.5*var(--u));color:var(--azure);white-space:nowrap;flex:none}
 #genius-bar .g-pill{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:calc(28*var(--u));padding:calc(2*var(--u)) calc(12*var(--u));border-radius:calc(8*var(--u));border:calc(2*var(--u)) solid var(--dim);color:var(--chrome);background:rgba(255,255,255,.04);white-space:nowrap;flex:none;text-transform:uppercase}
@@ -193,7 +198,7 @@ body.socopen #socov{display:flex}
     <div id="team">
       <div class="kicker">TEAM</div>
       <div id="roster"></div>
-      <div id="mascot" data-st="idle"><img id="m-idle" class="on" alt="Genius idle"><img id="m-onit" alt="Genius on it"><img id="m-done" alt="Genius done"><canvas id="m-rain" width="124" height="165"></canvas><div class="m-cap" id="m-cap">IDLE</div><div class="m-test">TEST</div></div>
+      <!-- Einstein IDLE panel removed Dec 15 2026 (Joe 2:07 PM PT); media stays in assets/genius-poses.js -->
     </div>
   </div>
   <div id="genius-bar"><div class="g-brand">HEY GENIUS</div><div class="g-pill" id="g-state">IDLE</div><div class="g-list" id="g-list"><span class="g-empty">Waiting for Hey Genius…</span></div></div>
@@ -222,10 +227,14 @@ function clockPT(iso){const t=new Date(iso),o={timeZone:'America/Los_Angeles'};
   if(day(t)===day(new Date()))return hm;return t.toLocaleDateString('en-US',{...o,month:'short',day:'numeric'});}
 function fullPT(iso){return new Date(iso).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT';}
 function lastLine(iso,kind){if(!iso)return kind==='phone'?'no calls yet':'no activity seen';
-  return E((kind==='phone'?'call ':'')+clockPT(iso)+' · '+agoLong(iso,kind==='phone'));}
+  return `<span>${E((kind==='phone'?'last call ':'')+clockPT(iso))}</span><span class="sep"> · </span><span>${E(agoLong(iso))}</span>`;}
+function fitTeam(){document.querySelectorAll('#roster .ag').forEach(el=>{const a=el.querySelector('.ago');if(!a)return;a.classList.remove('stack');
+  const cs=getComputedStyle(el),dot=el.querySelector('.sig i');const room=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-(dot?dot.offsetWidth:0)-parseFloat(getComputedStyle(el.querySelector('.sig')).columnGap||0)-4;
+  if(a.scrollWidth>room)a.classList.add('stack');});}
+addEventListener('resize',fitTeam);
 function tickTeam(){document.querySelectorAll('#roster .ag[data-at]').forEach(el=>{const iso=el.dataset.at||null,st=liveState(iso);
   el.classList.remove('working','idle','quiet');el.classList.add(st);el.style.setProperty('--c',ST[st]);
-  const a=el.querySelector('.ago');if(a)a.innerHTML=lastLine(iso,el.dataset.kind);});}
+  const a=el.querySelector('.ago');if(a)a.innerHTML=lastLine(iso,el.dataset.kind);});fitTeam();}
 setInterval(tickTeam,20e3);
 function shortAgo(iso){
   if(!iso) return '—';
@@ -354,8 +363,9 @@ function render(f){
   const roster=D.agents.data?D.roster:[];
   $('roster').style.gridTemplateRows='repeat('+Math.max(6,Math.ceil(roster.length/2))+',1fr)';
   $('roster').innerHTML=D.agents.data?roster.map(r=>{const st=liveState(r.last_at);return `<div class="ag ${st}" data-at="${E(r.last_at||'')}" data-kind="${E(r.kind||'seat')}" style="--c:${ST[st]}" title="${E((r.last_at?(r.kind==='phone'?'Last call ':'Last activity ')+fullPT(r.last_at)+' · ':'')+(r.doing||'')+(r.src?' · '+r.src:'')+ltbTip(f,r.name)+fuTip(f,r.name))}">
-    <div class="nm"><span class="n">${E(r.name)}</span> <span class="p">(FU ${E(fuTxt(f,r.name))} · LTB ${E(ltbTxt(f,r.name))})</span></div><div class="sig"><i></i><div class="ago">${lastLine(r.last_at,r.kind)}</div></div></div>`;}).join('')
+    <div class="nm"><span class="n">${E(r.name)}</span> <span class="p">FU ${E(fuTxt(f,r.name))} · LTB ${E(ltbTxt(f,r.name))}</span></div><div class="sig"><i></i><div class="ago">${lastLine(r.last_at,r.kind)}</div></div></div>`;}).join('')
     :'<div class="ag quiet" style="--c:var(--gray);grid-column:1/-1"><div class="nm">NO FEED</div><i></i></div>';
+  fitTeam();
 
   /* Hey Genius live strip */
   const gSnap=f.snapshots&&f.snapshots.genius&&f.snapshots.genius.data;
@@ -509,6 +519,7 @@ async function pull(){
 }
 /* Matrix Einstein: figure never moves, poses crossfade, code rain is a tiny canvas (low fps). */
 const GM=window.GM=(function(){
+  if(!$('mascot')) return {feed(){}};  /* panel removed: keep GM.feed as a no-op */
   const P=window.GENIUS_POSES||{}, box=$('mascot'), cap=$('m-cap'), cv=$('m-rain'), cx=cv.getContext('2d');
   ['idle','onit','done'].forEach(n=>{if(P[n])$('m-'+n).src=P[n];});
   const q=new URLSearchParams(location.search), forced=(q.get('genius_test')||'').toLowerCase();
@@ -603,6 +614,8 @@ const GM=window.GM=(function(){
 tick();setInterval(tick,1000);pull();setInterval(pull,10e3);
 let dk=0;const DR=[[0,0],[4,3],[-3,4],[3,-4],[-4,-3],[2,2]];setInterval(()=>{dk=(dk+1)%DR.length;$('wrap').style.transform=`translate(${DR[dk][0]}px,${DR[dk][1]}px)`},240e3);
 setTimeout(()=>location.reload(),6*3600e3);
+/* self-update (Dec 15 2026): if tv/index.html on the host changes, reload within ~5 min (key stays in the hash) */
+(function(){let base=null;async function chk(){try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const h=t.length+':'+t.slice(-400);if(base===null)base=h;else if(h!==base)location.reload();}catch(e){}}chk();setInterval(chk,5*60e3);})();
 /* fluid layout: CSS sizes scale with --u (vw/vh); re-pack rows after a resize */
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{try{pull()}catch(e){}},400)});
 </script>
