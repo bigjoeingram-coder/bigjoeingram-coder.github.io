@@ -55,6 +55,7 @@ body{background:radial-gradient(calc(1200*var(--u)) calc(500*var(--u)) at 20% -1
 .check .lab{font-size:calc(28*var(--u));font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .check .val{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:calc(36*var(--u));color:var(--green)}
 .check.bad .val{color:var(--red)}
+.check-sub{font-size:calc(22*var(--u));font-weight:700;color:var(--red);padding:0 calc(8*var(--u)) calc(6*var(--u));line-height:1.15;white-space:normal}
 .check.ok .val{color:var(--green)}
 .more{font-size:calc(28*var(--u));font-weight:800;color:var(--amber);padding:calc(8*var(--u)) calc(10*var(--u));letter-spacing:1px}
 .empty,.nofeedbox{font-size:calc(28*var(--u));color:var(--dim);padding:calc(16*var(--u)) calc(10*var(--u));font-weight:700}
@@ -346,9 +347,13 @@ function render(f){
   }else checks.push({lab:'Websites', val:'NO FEED', bad:true});
   if(D.fresh.length){
     checks.push({lab:'Feed health', val:D.freshN+'/'+D.fresh.length, bad:D.freshN<D.fresh.length, detail:D.staleList.length?'stale: '+D.staleList.join(', ').replace(/_/g,' '):'fresh'});
+    /* Reception (Dec 15 2026, Joe 2:18 PM PT): receptionist lines up = Twilio number routed to ElevenLabs + number assigned to the agent + agent exists (push_reception.py). Calls don't count. */
+    {const rs=CC.snap(f,'reception',0.5),rd=rs.data;
+     if(rd&&rs.state==='live'){const dn=(rd.lines||[]).filter(l=>!l.up);checks.push({lab:'Reception',val:rd.up+'/'+rd.total,bad:dn.length>0||!rd.total,detail:dn.length?'down: '+dn.map(l=>l.name+' '+l.last4).join(', '):'all up',sub:dn.length?'DOWN: '+dn.map(l=>l.name+' ('+l.last4+')').join(', '):''});}
+     else checks.push({lab:'Reception',val:rd?'STALE':'NO FEED',bad:true,detail:rd?'check older than 30 min':''});}
   }
   const ghtml=[
-    ...checks.map(c=>`<div class="check ${c.bad?'bad':'ok'}"><div class="lab">${E(c.lab)}${c.detail?` <span style="color:var(--dim);font-weight:600">· ${E(c.detail)}</span>`:''}</div><div class="val">${E(c.val)}</div></div>`),
+    ...checks.map(c=>`<div class="check ${c.bad?'bad':'ok'}" title="${E(c.lab+': '+(c.detail||c.val))}"><div class="lab">${E(c.lab)}${c.detail?` <span style="color:var(--dim);font-weight:600">· ${E(c.detail)}</span>`:''}</div><div class="val">${E(c.val)}</div></div>${c.sub?`<div class="check-sub">${E(c.sub)}</div>`:''}`),
     wins.length?`<div class="subh" style="color:var(--green)">Finished / went live · last 24h</div>`:'',
     ...wins.map(x=>rows([x],'win'))
   ].filter(Boolean);
@@ -360,7 +365,7 @@ function render(f){
   fillVisible($('green-body'), ghtml);
 
   /* team strip: two wide, dot + exact last real activity (time PT · how long ago) under the name. green=3h, yellow=36h, red=older, from the timestamp */
-  const roster=D.agents.data?D.roster:[];
+  const roster=D.agents.data?D.roster.filter(r=>r.kind!=='phone'):[];  /* receptionists live in the Green column's Reception row, not the Team strip (Joe, Dec 15 2:18 PM PT) */
   $('roster').style.gridTemplateRows='repeat('+Math.max(6,Math.ceil(roster.length/2))+',1fr)';
   $('roster').innerHTML=D.agents.data?roster.map(r=>{const st=liveState(r.last_at);return `<div class="ag ${st}" data-at="${E(r.last_at||'')}" data-kind="${E(r.kind||'seat')}" style="--c:${ST[st]}" title="${E((r.last_at?(r.kind==='phone'?'Last call ':'Last activity ')+fullPT(r.last_at)+' · ':'')+(r.doing||'')+(r.src?' · '+r.src:'')+ltbTip(f,r.name)+fuTip(f,r.name))}">
     <div class="nm"><span class="n">${E(r.name)}</span> <span class="p">FU ${E(fuTxt(f,r.name))} · LTB ${E(ltbTxt(f,r.name))}</span></div><div class="sig"><i></i><div class="ago">${lastLine(r.last_at,r.kind)}</div></div></div>`;}).join('')
