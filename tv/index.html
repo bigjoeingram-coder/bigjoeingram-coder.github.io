@@ -66,12 +66,14 @@ body{background:radial-gradient(calc(1200*var(--u)) calc(500*var(--u)) at 20% -1
 .seatc{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:calc(28*var(--u));line-height:1;padding:0 calc(7*var(--u));border-radius:calc(8*var(--u));border:calc(2*var(--u)) solid var(--azure);color:var(--azure);background:rgba(54,200,255,.12);white-space:nowrap;letter-spacing:calc(0.5*var(--u));flex:none}
 .seatc.none{border-color:var(--dim);color:var(--dim);background:transparent;opacity:.8}
 .ag .sig{display:flex;align-items:center;gap:calc(6*var(--u));justify-content:center}
-.ag .ago{font-size:calc(28*var(--u));font-weight:650;color:var(--dim);line-height:1;white-space:nowrap}
+.ag .ago{font-size:calc(18*var(--u));font-weight:650;color:var(--dim);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ag .nm{flex:none}
+.ag .sig{max-width:100%;min-width:0}
 .col.red .hd{padding-bottom:calc(2*var(--u))}
 
 #team{width:calc(432*var(--u));flex:none;display:flex;flex-direction:column;border-radius:calc(18*var(--u));border:1px solid rgba(47,140,255,.28);background:rgba(5,10,20,.9);padding:calc(10*var(--u)) calc(10*var(--u)) calc(8*var(--u));min-height:0}
 #team .kicker{font-size:calc(28*var(--u));font-weight:800;letter-spacing:calc(2*var(--u));color:var(--dim);padding:calc(2*var(--u)) calc(6*var(--u)) calc(8*var(--u))}
-#roster{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,1fr);gap:calc(4*var(--u));min-height:0}
+#roster{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(7,1fr);gap:calc(4*var(--u));min-height:0}
 .ag{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(3*var(--u));border-radius:calc(10*var(--u));border:1px solid rgba(255,255,255,.08);background:rgba(8,16,32,.8);padding:calc(2*var(--u)) calc(4*var(--u));min-height:0}
 .ag .nm{font-size:calc(28*var(--u));font-weight:800;color:#fff;line-height:1.05;white-space:normal;text-align:center;overflow:hidden;max-width:100%}
 .ag .nm .n{display:block}
@@ -207,7 +209,24 @@ body.socopen #socov{display:flex}
 <script>
 const $=id=>document.getElementById(id), E=CC.esc;
 const ST={working:'var(--green)',idle:'var(--yellow)',quiet:'var(--red)'};
-const SEAT={Louis:'LO',Donna:'DO',Nigel:'NI',Benjamin:'BE',Iris:'IR',Rachel:'RA',Elena:'EL',Data:'DA',Katrina:'KA',Codex:'CX',Cody:'CY',Gene:'GE'};
+const SEAT={Louis:'LO',Donna:'DO',Nigel:'NI',Benjamin:'BE',Iris:'IR',Rachel:'RA',Elena:'EL',Data:'DA',Katrina:'KA',Codex:'CX',Cody:'CY',Gene:'GE',Avery:'AV',Bailey:'BA',Riley:'RI'};
+/* Team strip presence (Dec 15 2026, Joe's call): each seat shows the exact time of its most recent REAL activity
+   (Relay row, Slack post, email, call handled, script run; no AI wake-ups) and how long ago, ticking live.
+   Colors from that timestamp: green = last 3 h, yellow = last 36 h, red = older or never. Phone seats show their last call. */
+function liveState(iso){if(!iso)return 'quiet';const h=(Date.now()-new Date(iso))/36e5;return h<=3?'working':h<=36?'idle':'quiet';}
+function agoLong(iso,coarse){const m=Math.max(0,Math.floor((Date.now()-new Date(iso))/6e4));if(m<1)return 'just now';
+  if(m<60)return m+'m ago';const h=Math.floor(m/60);if(h<24)return coarse?h+'h ago':h+'h '+(m%60)+'m ago';const d=Math.floor(h/24);return d<7&&!coarse?d+'d '+(h%24)+'h ago':d+'d ago';}
+function clockPT(iso){const t=new Date(iso),o={timeZone:'America/Los_Angeles'};
+  const day=x=>x.toLocaleDateString('en-US',{...o,year:'numeric',month:'2-digit',day:'2-digit'});
+  const hm=t.toLocaleTimeString('en-US',{...o,hour:'numeric',minute:'2-digit'});
+  if(day(t)===day(new Date()))return hm;return t.toLocaleDateString('en-US',{...o,month:'short',day:'numeric'});}
+function fullPT(iso){return new Date(iso).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT';}
+function lastLine(iso,kind){if(!iso)return kind==='phone'?'no calls yet':'no activity seen';
+  return E((kind==='phone'?'call ':'')+clockPT(iso)+' · '+agoLong(iso,kind==='phone'));}
+function tickTeam(){document.querySelectorAll('#roster .ag[data-at]').forEach(el=>{const iso=el.dataset.at||null,st=liveState(iso);
+  el.classList.remove('working','idle','quiet');el.classList.add(st);el.style.setProperty('--c',ST[st]);
+  const a=el.querySelector('.ago');if(a)a.innerHTML=lastLine(iso,el.dataset.kind);});}
+setInterval(tickTeam,20e3);
 function shortAgo(iso){
   if(!iso) return '—';
   const s=(Date.now()-new Date(iso))/1000;
@@ -331,10 +350,11 @@ function render(f){
     <div class="body" id="green-body"></div>`;
   fillVisible($('green-body'), ghtml);
 
-  /* team strip: two wide, dot under the name, last seen under the dot. green=3h, yellow=36h, red=older */
+  /* team strip: two wide, dot + exact last real activity (time PT · how long ago) under the name. green=3h, yellow=36h, red=older, from the timestamp */
   const roster=D.agents.data?D.roster:[];
-  $('roster').innerHTML=D.agents.data?roster.map(r=>`<div class="ag ${r.state}" style="--c:${ST[r.state]}" title="${E((r.doing||'')+(r.src?' · '+r.src:'')+ltbTip(f,r.name)+fuTip(f,r.name))}">
-    <div class="nm"><span class="n">${E(r.name)}</span> <span class="p">(FU ${E(fuTxt(f,r.name))} · LTB ${E(ltbTxt(f,r.name))})</span></div><div class="sig"><i></i><div class="ago">${E(shortAgo(r.last_at))}</div></div></div>`).join('')
+  $('roster').style.gridTemplateRows='repeat('+Math.max(6,Math.ceil(roster.length/2))+',1fr)';
+  $('roster').innerHTML=D.agents.data?roster.map(r=>{const st=liveState(r.last_at);return `<div class="ag ${st}" data-at="${E(r.last_at||'')}" data-kind="${E(r.kind||'seat')}" style="--c:${ST[st]}" title="${E((r.last_at?(r.kind==='phone'?'Last call ':'Last activity ')+fullPT(r.last_at)+' · ':'')+(r.doing||'')+(r.src?' · '+r.src:'')+ltbTip(f,r.name)+fuTip(f,r.name))}">
+    <div class="nm"><span class="n">${E(r.name)}</span> <span class="p">(FU ${E(fuTxt(f,r.name))} · LTB ${E(ltbTxt(f,r.name))})</span></div><div class="sig"><i></i><div class="ago">${lastLine(r.last_at,r.kind)}</div></div></div>`;}).join('')
     :'<div class="ag quiet" style="--c:var(--gray);grid-column:1/-1"><div class="nm">NO FEED</div><i></i></div>';
 
   /* Hey Genius live strip */
