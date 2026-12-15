@@ -413,7 +413,7 @@ function render(f){
   $('v-feed').textContent=D.freshN+'/'+D.fresh.length;
   if(document.body.classList.contains('socopen')) renderSocial(f); const stl=D.staleList.slice(); if(socS&&socS.state==='stale') stl.push('social_metrics'); if(soldS&&soldS.state==='stale') stl.push('products_sold'); {const ls=CC.snap(f,'ltb',LTB_LIMIT_H); if(ls.state==='stale') stl.push('ltb'); const fs=CC.snap(f,'fu',FU_LIMIT_H); if(fs.state==='stale') stl.push('fu');}
   if(stl.length) showBanner('stale','STALE DATA · '+stl.join(' · ').replace(/_/g,' ').toUpperCase()); else showBanner('','');
-  $('foot').textContent='Updated '+CC.time(f.generated_at,{hour:'numeric',minute:'2-digit',second:'2-digit'})+' PT · refresh 10s · Relay row '+(D.relay.data&&D.relay.data.tail_row||'–')+' · ? = no recorded date or % · day 0 = today';
+  $('foot').textContent='Updated '+CC.time(f.generated_at,{hour:'numeric',minute:'2-digit',second:'2-digit'})+' PT · refresh 60s · Relay row '+(D.relay.data&&D.relay.data.tail_row||'–')+' · ? = no recorded date or % · day 0 = today';
   document.body.dataset.ready='1';
 }
 
@@ -621,7 +621,7 @@ const GM=window.GM=(function(){
   acquire();
   window.keepAwake=acquire;
 })();
-tick();setInterval(tick,1000);pull();setInterval(pull,10e3);
+tick();setInterval(tick,1000);pull();setInterval(pull,60e3);
 let dk=0;const DR=[[0,0],[4,3],[-3,4],[3,-4],[-4,-3],[2,2]];setInterval(()=>{dk=(dk+1)%DR.length;$('wrap').style.transform=`translate(${DR[dk][0]}px,${DR[dk][1]}px)`},240e3);
 setTimeout(()=>location.reload(),6*3600e3);
 /* self-update (Dec 15 2026): if tv/index.html on the host changes, reload within ~5 min (key stays in the hash) */
